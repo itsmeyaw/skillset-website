@@ -449,8 +449,8 @@ const textLink =
     </section>
 
     <section id="git" class:list={[wrap, "py-20 lg:py-24"]}>
-      <h2 class="max-w-[24ch] text-balance text-title">Git, Set, Go!</h2>
-      <p class="mt-6 max-w-[50ch] text-pretty text-lead text-text-secondary">
+      <h2 class="mx-auto max-w-[24ch] text-balance text-center text-title">Git, Set, Go!</h2>
+      <p class="mx-auto mt-6 max-w-[50ch] text-pretty text-center text-lead text-text-secondary">
         If Git can clone it, Skillset can install it. One Skillset can mix skills from GitHub,
         GitLab, Bitbucket and your own Git server.
       </p>
@@ -668,7 +668,9 @@ const textLink =
       // share one speed and take about as long as on desktop.
       const speed = 160;
       const tail = 50; // the last tail dot's lag, so a comet fully leaves the cable before it loops
-      let visible = false;
+      // The loop runs on its own clock from load, so the lights are already mid-flight when the figure
+      // scrolls in. Off screen it only skips redrawing the dots.
+      let onScreen = false;
       let runs: ReturnType<typeof animate>[] = [];
       const cables = svg.querySelectorAll<SVGPathElement>("path[data-cable]");
       const desktop = [...cables].map((path) => path.getTotalLength());
@@ -685,7 +687,6 @@ const textLink =
       };
       const start = () => {
         stop();
-        if (!visible) return;
         const lengths = [...cables].map((path) => path.getTotalLength());
         const scale = lengths.reduce((a, b) => a + b) / desktop.reduce((a, b) => a + b);
         runs = comets.map((dots, i) => {
@@ -697,6 +698,7 @@ const textLink =
             repeat: Infinity,
             delay: [0, 0.7, 0.3, 1][i],
             onUpdate: (head) => {
+              if (!onScreen) return;
               for (const { dot, lag } of dots) {
                 const at = head - lag * scale;
                 const on = at >= 0 && at <= length;
@@ -715,18 +717,12 @@ const textLink =
         cables.forEach((path, i) => path.setAttribute("d", cable(i, width, height)));
         start();
       });
-      inView(
-        svg,
-        () => {
-          visible = true;
-          start();
-          return () => {
-            visible = false;
-            stop();
-          };
-        },
-        { amount: 0.6 },
-      );
+      inView(svg, () => {
+        onScreen = true;
+        return () => {
+          onScreen = false;
+        };
+      });
     }
   }
 </script>
