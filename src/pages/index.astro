@@ -1,5 +1,7 @@
 ---
 import { agents } from "../components/agents";
+import { cable } from "../components/cables";
+import { hosts } from "../components/hosts";
 import CommandLine from "../components/CommandLine.astro";
 import Terminal, { type Line } from "../components/Terminal.astro";
 import Layout from "../layouts/Layout.astro";
@@ -99,6 +101,9 @@ const session = [
   chars: group.skills.reduce((sum, { description }) => sum + description.length, 0),
 }));
 const sessionChars = session.reduce((sum, { chars }) => sum + chars, 0);
+
+// Server-rendered at the desktop size; the page script redraws them at the figure's real size.
+const cables = [0, 1, 2, 3].map((i) => cable(i, 800, 144));
 
 const entry = (name: string, source: string, commit: string, last = false): Line[] => [
   { out: "    {" },
@@ -443,6 +448,67 @@ const textLink =
       </div>
     </section>
 
+    <section id="git" class:list={[wrap, "py-20 lg:py-24"]}>
+      <h2 class="max-w-[24ch] text-balance text-title">Git, Set, Go!</h2>
+      <p class="mt-6 max-w-[50ch] text-pretty text-lead text-text-secondary">
+        If Git can clone it, Skillset can install it. One Skillset can mix skills from GitHub,
+        GitLab, Bitbucket and your own Git server.
+      </p>
+
+      <figure class="mx-auto mt-14 max-w-200" data-hosts>
+        <figcaption class="sr-only">
+          Skills from GitHub, GitLab, Bitbucket and a self-hosted Git server flow into one Skillset.
+        </figcaption>
+        <ul role="list" class="grid grid-cols-4">
+          {hosts.map(({ name, path }) => (
+            <li class="flex flex-col items-center gap-3">
+              <span class="flex size-14 items-center justify-center rounded-sm border border-border bg-bg-surface sm:size-20">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  class="size-6 sm:size-8"
+                >
+                  <path d={path} />
+                </svg>
+              </span>
+              <span class="text-center text-xs text-text-secondary sm:text-small">{name}</span>
+            </li>
+          ))}
+        </ul>
+        {/* Until the script sizes the viewBox to the figure, the cables stretch; non-scaling-stroke keeps them 1px. */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 800 144"
+          preserveAspectRatio="none"
+          fill="none"
+          class="mt-3 block h-24 w-full sm:h-36"
+          data-cables
+        >
+          {cables.map((d, i) => (
+            <path d={d} vector-effect="non-scaling-stroke" class="stroke-border" data-cable={i} />
+          ))}
+          {cables.map((_, i) => (
+            <g class="fill-accent-solid" data-comet={i}>
+              <circle r="4" opacity="0.2" visibility="hidden" data-lag="0" />
+              {Array.from({ length: 20 }, (_, k) => (
+                <circle
+                  r={1.75 - k * 0.065}
+                  opacity={1 - k / 20}
+                  visibility="hidden"
+                  data-lag={k * 2.5}
+                />
+              ))}
+            </g>
+          ))}
+        </svg>
+        <div class="mx-auto flex size-20 items-center justify-center rounded-sm border border-border bg-bg-surface sm:size-28">
+          <Mark class="h-8 sm:h-11" />
+        </div>
+        <p class="mt-3 text-center text-small text-text-secondary">Skillset</p>
+      </figure>
+    </section>
+
     <section id="details" class:list={[wrap, "py-20 lg:py-24"]}>
       <div class="grid gap-x-8 gap-y-10 lg:grid-cols-2">
         <div>
@@ -523,7 +589,8 @@ const textLink =
 </Layout>
 
 <script>
-  import { animate, hover, scroll, stagger } from "motion";
+  import { animate, hover, inView, resize, scroll, stagger } from "motion";
+  import { cable } from "../components/cables";
 
   const ease = [0.23, 1, 0.32, 1] as const;
 
@@ -592,5 +659,74 @@ const textLink =
     handOff("[data-fade-in] pre", [0.6, 1]);
     // The UI skills a backend agent loads anyway. Their smaller grey descriptions need 0.7 to stay at 4.78:1.
     handOff("[data-unused]", [1, 0.7]);
+
+    // Light runs down each cable into Skillset, on a loop, while the figure is on screen.
+    const svg = document.querySelector<SVGSVGElement>("[data-cables]");
+    if (svg) {
+      // Timing is set on the 800x144 desktop cables the server renders: 160px/s and a 50px tail.
+      // Other sizes scale speed and tail by how much the cables shrank overall, so all four lights
+      // share one speed and take about as long as on desktop.
+      const speed = 160;
+      const tail = 50; // the last tail dot's lag, so a comet fully leaves the cable before it loops
+      let visible = false;
+      let runs: ReturnType<typeof animate>[] = [];
+      const cables = svg.querySelectorAll<SVGPathElement>("path[data-cable]");
+      const desktop = [...cables].map((path) => path.getTotalLength());
+      const comets = [...svg.querySelectorAll<SVGGElement>("[data-comet]")].map((group) =>
+        [...group.querySelectorAll("circle")].map((dot) => ({
+          dot,
+          lag: Number(dot.dataset.lag),
+        })),
+      );
+      const stop = () => {
+        runs.forEach((run) => run.cancel());
+        runs = [];
+        comets.flat().forEach(({ dot }) => dot.setAttribute("visibility", "hidden"));
+      };
+      const start = () => {
+        stop();
+        if (!visible) return;
+        const lengths = [...cables].map((path) => path.getTotalLength());
+        const scale = lengths.reduce((a, b) => a + b) / desktop.reduce((a, b) => a + b);
+        runs = comets.map((dots, i) => {
+          const path = cables[i]!;
+          const length = lengths[i]!;
+          return animate(0, length + tail * scale, {
+            duration: (length + tail * scale) / (speed * scale),
+            ease: "linear",
+            repeat: Infinity,
+            delay: [0, 0.7, 0.3, 1][i],
+            onUpdate: (head) => {
+              for (const { dot, lag } of dots) {
+                const at = head - lag * scale;
+                const on = at >= 0 && at <= length;
+                dot.setAttribute("visibility", on ? "visible" : "hidden");
+                if (!on) continue;
+                const { x, y } = path.getPointAtLength(at);
+                dot.setAttribute("cx", String(x));
+                dot.setAttribute("cy", String(y));
+              }
+            },
+          });
+        });
+      };
+      resize(svg, (_, { width, height }) => {
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        cables.forEach((path, i) => path.setAttribute("d", cable(i, width, height)));
+        start();
+      });
+      inView(
+        svg,
+        () => {
+          visible = true;
+          start();
+          return () => {
+            visible = false;
+            stop();
+          };
+        },
+        { amount: 0.6 },
+      );
+    }
   }
 </script>
