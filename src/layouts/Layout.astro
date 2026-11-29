@@ -40,7 +40,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <Font cssVariable="--font-geist-mono" preload />
     <script is:inline>
       document.documentElement.classList.add("js");
-      if (/Windows/.test(navigator.userAgent)) document.documentElement.classList.add("win");
+      document.documentElement.dataset.os = /Windows/.test(navigator.userAgent)
+        ? "windows"
+        : /Linux|X11/.test(navigator.userAgent)
+          ? "linux"
+          : "macos";
       // shortcut: a page script that is slow or never loads costs the entrance, not the hero, which shows after 0.8s
       setTimeout(() => document.documentElement.classList.remove("js"), 800);
     </script>

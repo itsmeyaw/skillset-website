@@ -6,6 +6,7 @@ import CommandLine from "../components/CommandLine.astro";
 import Terminal, { type Line } from "../components/Terminal.astro";
 import Layout from "../layouts/Layout.astro";
 import Mark from "../components/Mark.astro";
+import OsSelect from "../components/OsSelect.astro";
 
 const scripts = "https://skillset.itsmeyaw.id";
 const install = `curl -fsSL ${scripts}/install.sh | sh`;
@@ -173,9 +174,7 @@ const textLink =
 
       <div class="mt-10 max-w-200" data-enter>
         <CommandLine command={install} windows={installWindows} primary />
-        <p class="mt-3 text-small text-text-muted">
-          Or try it first with <code>npx @itsmeyaw/skillset --help</code>.
-        </p>
+        <OsSelect id="os" />
       </div>
 
       <div class="mt-12 flex flex-wrap items-center gap-x-5 gap-y-3 lg:mt-14" data-enter>
@@ -564,6 +563,7 @@ const textLink =
         </p>
         <div class="mt-10 max-w-200">
           <CommandLine command={install} windows={installWindows} primary />
+          <OsSelect id="os-install" />
         </div>
         <p class="mt-6 flex flex-wrap gap-x-8 gap-y-2">
           <a href={`${github}#readme`} class:list={[textLink, "inline-flex min-h-11 items-center"]}>

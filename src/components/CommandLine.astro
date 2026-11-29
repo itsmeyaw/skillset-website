@@ -3,7 +3,7 @@ import Words from "./Words.astro";
 
 interface Props {
   command: string;
-  /** Shown instead of `command` to Windows visitors. */
+  /** Shown instead of `command` when Windows is the selected OS (<html data-os>). */
   windows?: string;
   /** The one filled action of its view. */
   primary?: boolean;
@@ -11,8 +11,8 @@ interface Props {
 
 const { command, windows, primary = false } = Astro.props;
 const variants = [
-  { text: command, only: windows ? "win:hidden" : "" },
-  ...(windows ? [{ text: windows, only: "hidden win:block" }] : []),
+  { text: command, only: windows ? "in-data-[os=windows]:hidden" : "" },
+  ...(windows ? [{ text: windows, only: "hidden in-data-[os=windows]:block" }] : []),
 ];
 ---
 
