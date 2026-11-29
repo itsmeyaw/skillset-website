@@ -37,7 +37,6 @@ const colHead = "px-4 py-3 text-start font-mono text-small font-normal";
 const label = "mb-3 font-mono text-small lg:hidden";
 const commands = "grid gap-2 text-code";
 const total = "block text-heading font-display";
-const totalNote = "mt-1 block text-small text-text-muted";
 
 // Output below matches real runs of skillset 0.4.2; the pins are from the run that first built my-set.
 const build: Line[] = [
@@ -438,7 +437,6 @@ const textLink =
               </p>
               <p>
                 <span class:list={[total, "text-text-secondary"]}>{without.length} commands</span>
-                <span class={totalNote}>each at whatever commit is latest that day</span>
               </p>
             </td>
             <td role="cell" class:list={[withCell, "lg:rounded-b-sm lg:border-b"]}>
@@ -447,7 +445,6 @@ const textLink =
               </p>
               <p>
                 <span class:list={[total, "text-text-primary"]}>{withSkillset.length} command</span>
-                <span class={totalNote}>all at the same commits</span>
               </p>
             </td>
           </tr>
