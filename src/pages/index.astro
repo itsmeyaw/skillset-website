@@ -27,11 +27,11 @@ const withSkillset: Line[] = projects.flatMap((name) => [
   { cmd: "skillset install my-set" },
 ]);
 
-// Output below is copied from real runs of skillset 0.3.0.
+// Output below matches real runs of skillset 0.4.2; the pins are from the run that first built my-set.
 const build: Line[] = [
-  { cmd: "skillset add mattpocock/skills -s grilling -s tdd --set my-set" },
+  { cmd: "skillset skill add mattpocock/skills -s grilling -s tdd --set my-set" },
   { out: "Added grilling, tdd to /Users/you/.skillset/my-set.json" },
-  { cmd: "skillset add juliusbrussee/caveman -s caveman --set my-set" },
+  { cmd: "skillset skill add juliusbrussee/caveman -s caveman --set my-set" },
   { out: "Added caveman to /Users/you/.skillset/my-set.json" },
   { cmd: "skillset ls --set my-set" },
   { out: "caveman  juliusbrussee/caveman  9b24366" },
@@ -42,6 +42,7 @@ const build: Line[] = [
 const use: Line[] = [
   { cmd: "cd ~/projects/some-project" },
   { cmd: "skillset install my-set -y" },
+  { out: "Fetching 2 source(s)…" },
   { out: "Installed caveman, grilling, tdd" },
   { cmd: "ls .agents/skills" },
   { out: "caveman  grilling  tdd" },
@@ -401,7 +402,7 @@ const textLink =
           <p class="max-w-[62ch] text-pretty text-text-secondary">
             Add all your favorite skills for a single work type.
           </p>
-          <CommandLine command="skillset add --set my-set" />
+          <CommandLine command="skillset skill add --set my-set" />
           <Terminal title="Any directory" lines={build} class="lg:self-start" />
         </div>
         <div class="grid gap-y-5 lg:row-span-4 lg:grid-rows-subgrid">
@@ -429,10 +430,10 @@ const textLink =
           <h2 class="text-balance text-title">No surprise added</h2>
           <p class="mt-6 max-w-[50ch] text-pretty text-lead text-text-secondary">
             Skillset saves the Git commit each skill came from. Every install gets those same
-            commits, today or six months from now, until you run <code>skillset update</code>.
+            commits, today or six months from now, until you run <code>skillset skill up</code>.
           </p>
           <div class="mt-8">
-            <CommandLine command="skillset update --set my-set" />
+            <CommandLine command="skillset skill up --set my-set" />
           </div>
 
           <h3 class="mt-16 text-heading">Collaboration in-mind</h3>
@@ -558,8 +559,8 @@ const textLink =
       <div class:list={[wrap, "py-20 lg:py-24"]}>
         <h2 class="text-balance text-title">Install Skillset</h2>
         <p class="mt-6 max-w-[50ch] text-pretty text-lead text-text-secondary">
-          Install the CLI, then run <code>skillset add --set my-set</code> to build your first list.
-          Prefer npm? Run <code>npm install -g @itsmeyaw/skillset</code>.
+          Install the CLI, then run <code>skillset skill add --set my-set</code> to build your first
+          list. Prefer npm? Run <code>npm install -g @itsmeyaw/skillset</code>.
         </p>
         <div class="mt-10 max-w-200">
           <CommandLine command={install} windows={installWindows} primary />

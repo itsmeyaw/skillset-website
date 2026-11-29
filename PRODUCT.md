@@ -25,9 +25,10 @@ Skillset wraps Vercel's Skills CLI (skills.sh). Skills land in the same agent di
 ## Operating Context
 
 - Installed with `npm install -g @itsmeyaw/skillset`, or run with `npx @itsmeyaw/skillset`. Needs Node.js 22.20+ and Git.
-- Core flow: `skillset add --set my-set` builds a list, then `skillset install my-set` installs it in any project. `skillset update` moves pins to the latest commits.
+- Core flow: `skillset skill add --set my-set` builds a list, then `skillset install my-set` installs it in any project. `skillset skill up` moves pins to the latest commits.
 - A Skillset is a JSON file: either a named User Skillset kept in the home directory, or `./skillset.json` committed so a team shares it. `install` also accepts an HTTPS URL.
-- Commands: `add`, `remove`, `update`, `list`, `install`.
+- Commands: `skill add`, `skill rm`, `skill up`, `mcp add`, `mcp rm`, `mcp up`, `list` (`ls`), `install` (`i`). The top-level `add`, `remove` and `update` are deprecated aliases, removed in 1.0. Don't show them.
+- MCP servers: `skillset mcp add` adds them from the MCP Registry or by hand, and `install` writes them into each agent's own MCP config. The README warns that agent config paths have not been run against real agents, so don't claim more than that.
 - Source of truth for facts and terminology: the sibling repo `../skillpacker` (README.md, GLOSSARY.md, docs/).
 
 ## Capabilities and Constraints
@@ -45,7 +46,7 @@ Skillset wraps Vercel's Skills CLI (skills.sh). Skills land in the same agent di
 
 ## Evidence on Hand
 
-- A real CLI (v0.3.0) on npm, a README, a terminal demo GIF (`assets/demo.gif` in the skillpacker repo) and docs.
+- A real CLI (v0.4.2) on npm, a README, a terminal demo GIF (`assets/demo.gif` in the skillpacker repo) and docs.
 - No testimonials, customer logos, usage stats or benchmarks are confirmed. Don't invent any. GitHub or npm numbers may be shown only if read from the real source.
 
 ## Product Principles
