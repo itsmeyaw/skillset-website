@@ -15,27 +15,27 @@ const installWindows = `irm ${scripts}/install.ps1 | iex`;
 const github = "https://github.com/itsmeyaw/skillset";
 const npm = "https://www.npmjs.com/package/@itsmeyaw/skillset";
 
-const projects = ["api", "web", "docs"];
+// Real skill repos for TypeScript backends; each name is the skill the repo's own listing shows.
 const without = [
-  "npx skills add mattpocock/skills --skill grilling tdd",
-  "npx skills add juliusbrussee/caveman --skill caveman",
+  "npx skills add mattpocock/skills --skill tdd",
+  "npx skills add nestjs/agent-skills --skill nestjs",
+  "npx skills add prisma/skills --skill prisma-client-api",
+  "npx skills add supabase/agent-skills --skill supabase-postgres-best-practices",
+  "npx skills add better-auth/skills --skill better-auth-best-practices",
+  "npx skills add stripe/ai --skill stripe-best-practices",
 ];
 const withSkillset = ["skillset install my-set"];
-const pins = ["5863806", "9b24366"];
 
 // The table drops its header row below lg, so each cell carries its own column label there.
 // Below lg every table element is a block, so the explicit roles keep the table semantics in Safari.
 const cell =
   "block lg:table-cell lg:border-t lg:border-border-separator lg:px-4 lg:py-5 lg:align-top";
+const withoutCell = `${cell} lg:ps-0`;
 const withCell = `${cell} bg-bg-surface max-lg:mt-4 max-lg:rounded-sm max-lg:p-4 lg:border-x`;
-const rowHead =
-  "block pb-3 text-start font-mono text-code font-normal lg:table-cell lg:border-t lg:border-border-separator lg:py-5 lg:align-top";
 const row = "block max-lg:border-t max-lg:border-border-separator max-lg:py-6 lg:table-row";
 const colHead = "px-4 py-3 text-start font-mono text-small font-normal";
 const label = "mb-3 font-mono text-small lg:hidden";
-// Two command lines tall, so the Commits line of both columns sits on the same baseline.
-const commands = "grid gap-1 text-code lg:min-h-[calc(2lh+0.25rem)] lg:content-start";
-const commits = "mt-3 text-small text-text-muted";
+const commands = "grid gap-2 text-code";
 const total = "block text-heading font-display";
 const totalNote = "mt-1 block text-small text-text-muted";
 
@@ -365,9 +365,7 @@ const textLink =
     <section id="why" class:list={[wrap, "py-20 lg:py-24"]}>
       <h2 class="max-w-[24ch] text-balance text-title">Skip the boring setup</h2>
       <p class="mt-6 max-w-[50ch] text-pretty text-lead text-text-secondary">
-        Without Skillset, you run <code>npx skills add</code> for every source in every project.
-        With 2 sources in 3 projects, that is 6 installs. A Skillset records the sources and their
-        commits once, so each project needs one command.
+        Use one command instead of repeating {without.length} same commands every time.
       </p>
 
       <table
@@ -375,19 +373,15 @@ const textLink =
         class="mt-12 block w-full lg:table lg:table-fixed lg:border-separate lg:border-spacing-0"
       >
         <caption class="sr-only">
-          Installing two sources into three projects, without and with Skillset
+          Installing{without.length}skill sources into one project, without and with Skillset
         </caption>
         <colgroup class="max-lg:hidden">
-          <col class="w-34" />
           <col />
           <col class="w-64 xl:w-80" />
         </colgroup>
         <thead role="rowgroup" class="max-lg:sr-only max-lg:block">
           <tr role="row">
-            <th role="columnheader" scope="col">
-              <span class="sr-only">Project</span>
-            </th>
-            <th role="columnheader" scope="col" class:list={[colHead, "text-text-muted"]}>
+            <th role="columnheader" scope="col" class:list={[colHead, "ps-0 text-text-muted"]}>
               Without Skillset
             </th>
             <th
@@ -403,64 +397,47 @@ const textLink =
           </tr>
         </thead>
         <tbody role="rowgroup" class="block lg:table-row-group">
-          {projects.map((name) => (
-            <tr role="row" class={row}>
-              <th role="rowheader" scope="row" class:list={[rowHead, "text-text-primary"]}>
-                ~/projects/{name}
-              </th>
-              <td role="cell" class={cell}>
-                <p aria-hidden="true" class:list={[label, "text-text-muted"]}>
-                  Without Skillset
-                </p>
-                <div class={commands}>
-                  {without.map((cmd) => (
-                    <code class="block ps-[2ch] -indent-[2ch] font-mono text-code text-text-primary">
-                      <span class="select-none text-accent-text" aria-hidden="true">
-                        $&nbsp;
-                      </span>
-                      <Words text={cmd} />
-                    </code>
-                  ))}
-                </div>
-                <p class={commits}>Commits: latest that day</p>
-              </td>
-              <td role="cell" class={withCell}>
-                <p aria-hidden="true" class:list={[label, "text-accent-text"]}>
-                  With Skillset
-                </p>
-                <div class={commands}>
-                  {withSkillset.map((cmd) => (
-                    <code class="block ps-[2ch] -indent-[2ch] font-mono text-code text-text-primary">
-                      <span class="select-none text-accent-text" aria-hidden="true">
-                        $&nbsp;
-                      </span>
-                      <Words text={cmd} />
-                    </code>
-                  ))}
-                </div>
-                <p class={commits}>
-                  Commits:{" "}
-                  <span class="font-mono whitespace-nowrap text-accent-text">
-                    {pins.join(" · ")}
-                  </span>
-                </p>
-              </td>
-            </tr>
-          ))}
+          <tr role="row" class={row}>
+            <td role="cell" class={withoutCell}>
+              <p aria-hidden="true" class:list={[label, "text-text-muted"]}>
+                Without Skillset
+              </p>
+              <div class={commands}>
+                {without.map((cmd) => (
+                  <code class="block ps-[2ch] -indent-[2ch] font-mono text-code text-text-primary">
+                    <span class="select-none text-accent-text" aria-hidden="true">
+                      $&nbsp;
+                    </span>
+                    <Words text={cmd} />
+                  </code>
+                ))}
+              </div>
+            </td>
+            <td role="cell" class={withCell}>
+              <p aria-hidden="true" class:list={[label, "text-accent-text"]}>
+                With Skillset
+              </p>
+              <div class={commands}>
+                {withSkillset.map((cmd) => (
+                  <code class="block ps-[2ch] -indent-[2ch] font-mono text-code text-text-primary">
+                    <span class="select-none text-accent-text" aria-hidden="true">
+                      $&nbsp;
+                    </span>
+                    <Words text={cmd} />
+                  </code>
+                ))}
+              </div>
+            </td>
+          </tr>
         </tbody>
         <tfoot role="rowgroup" class="block lg:table-footer-group">
           <tr role="row" class={row}>
-            <th role="rowheader" scope="row" class:list={[rowHead, "text-text-muted"]}>
-              Total
-            </th>
-            <td role="cell" class={cell}>
+            <td role="cell" class={withoutCell}>
               <p aria-hidden="true" class:list={[label, "text-text-muted"]}>
                 Without Skillset
               </p>
               <p>
-                <span class:list={[total, "text-text-secondary"]}>
-                  {projects.length * without.length} installs
-                </span>
+                <span class:list={[total, "text-text-secondary"]}>{without.length} commands</span>
                 <span class={totalNote}>each at whatever commit is latest that day</span>
               </p>
             </td>
@@ -469,9 +446,7 @@ const textLink =
                 With Skillset
               </p>
               <p>
-                <span class:list={[total, "text-text-primary"]}>
-                  {projects.length * withSkillset.length} installs
-                </span>
+                <span class:list={[total, "text-text-primary"]}>{withSkillset.length} command</span>
                 <span class={totalNote}>all at the same commits</span>
               </p>
             </td>
