@@ -27,7 +27,7 @@ const systems = [
   <label for={id} class="text-small text-text-muted">
     Install on
   </label>
-  <div class="relative flex border-b border-border-strong hover:border-accent-text">
+  <div class="relative flex">
     {systems.map(({ path, only }) => (
       <svg
         aria-hidden="true"
@@ -41,7 +41,7 @@ const systems = [
         <path d={path} />
       </svg>
     ))}
-    {/* The padding and negative margin keep the click target 44px tall while the underline hugs the text. */}
+    {/* The padding and negative margin keep the click target 44px tall without growing the row. */}
     <select
       id={id}
       data-os-select
