@@ -23,16 +23,18 @@ const without = [
 const withSkillset = ["skillset install my-set"];
 const pins = ["5863806", "9b24366"];
 
-// The table drops its header row below md, so each cell carries its own column label there.
-// Below md every table element is a block, so the explicit roles keep the table semantics in Safari.
+// The table drops its header row below lg, so each cell carries its own column label there.
+// Below lg every table element is a block, so the explicit roles keep the table semantics in Safari.
 const cell =
-  "block md:table-cell md:border-t md:border-border-separator md:px-3 md:py-5 md:align-top lg:px-4";
-const withCell = `${cell} bg-bg-surface max-md:mt-4 max-md:rounded-sm max-md:p-4 md:border-x`;
+  "block lg:table-cell lg:border-t lg:border-border-separator lg:px-4 lg:py-5 lg:align-top";
+const withCell = `${cell} bg-bg-surface max-lg:mt-4 max-lg:rounded-sm max-lg:p-4 lg:border-x`;
 const rowHead =
-  "block pb-3 text-start font-mono text-code font-normal md:table-cell md:border-t md:border-border-separator md:py-5 md:pe-0 md:pb-5 md:align-top";
-const row = "block max-md:border-t max-md:border-border-separator max-md:py-6 md:table-row";
-const colHead = "px-3 py-3 lg:px-4 text-start font-mono text-small font-normal";
-const label = "mb-3 font-mono text-small md:hidden";
+  "block pb-3 text-start font-mono text-code font-normal lg:table-cell lg:border-t lg:border-border-separator lg:py-5 lg:align-top";
+const row = "block max-lg:border-t max-lg:border-border-separator max-lg:py-6 lg:table-row";
+const colHead = "px-4 py-3 text-start font-mono text-small font-normal";
+const label = "mb-3 font-mono text-small lg:hidden";
+// Two command lines tall, so the Commits line of both columns sits on the same baseline.
+const commands = "grid gap-1 text-code lg:min-h-[calc(2lh+0.25rem)] lg:content-start";
 const commits = "mt-3 text-small text-text-muted";
 const total = "block text-heading font-display";
 const totalNote = "mt-1 block text-small text-text-muted";
@@ -363,24 +365,24 @@ const textLink =
     <section id="why" class:list={[wrap, "py-20 lg:py-24"]}>
       <h2 class="max-w-[24ch] text-balance text-title">Skip the boring setup</h2>
       <p class="mt-6 max-w-[50ch] text-pretty text-lead text-text-secondary">
-        Without Skillset, you run <code>npx skills add</code> for every source in every project. Two
-        sources in three projects means six runs, each at whatever commit is latest that day. A
-        Skillset records the sources and their commits once, so each project needs one command.
+        Without Skillset, you run <code>npx skills add</code> for every source in every project.
+        With 2 sources in 3 projects, that is 6 installs. A Skillset records the sources and their
+        commits once, so each project needs one command.
       </p>
 
       <table
         role="table"
-        class="mt-12 block w-full md:table md:table-fixed md:border-separate md:border-spacing-0"
+        class="mt-12 block w-full lg:table lg:table-fixed lg:border-separate lg:border-spacing-0"
       >
         <caption class="sr-only">
           Installing two sources into three projects, without and with Skillset
         </caption>
-        <colgroup class="max-md:hidden">
+        <colgroup class="max-lg:hidden">
           <col class="w-34" />
           <col />
           <col class="w-64 xl:w-80" />
         </colgroup>
-        <thead role="rowgroup" class="max-md:sr-only max-md:block">
+        <thead role="rowgroup" class="max-lg:sr-only max-lg:block">
           <tr role="row">
             <th role="columnheader" scope="col">
               <span class="sr-only">Project</span>
@@ -400,8 +402,8 @@ const textLink =
             </th>
           </tr>
         </thead>
-        <tbody role="rowgroup" class="block md:table-row-group">
-          {projects.map((name, i) => (
+        <tbody role="rowgroup" class="block lg:table-row-group">
+          {projects.map((name) => (
             <tr role="row" class={row}>
               <th role="rowheader" scope="row" class:list={[rowHead, "text-text-primary"]}>
                 ~/projects/{name}
@@ -410,7 +412,7 @@ const textLink =
                 <p aria-hidden="true" class:list={[label, "text-text-muted"]}>
                   Without Skillset
                 </p>
-                <div class="grid gap-1">
+                <div class={commands}>
                   {without.map((cmd) => (
                     <code class="block ps-[2ch] -indent-[2ch] font-mono text-code text-text-primary">
                       <span class="select-none text-accent-text" aria-hidden="true">
@@ -426,7 +428,7 @@ const textLink =
                 <p aria-hidden="true" class:list={[label, "text-accent-text"]}>
                   With Skillset
                 </p>
-                <div class="grid gap-1">
+                <div class={commands}>
                   {withSkillset.map((cmd) => (
                     <code class="block ps-[2ch] -indent-[2ch] font-mono text-code text-text-primary">
                       <span class="select-none text-accent-text" aria-hidden="true">
@@ -438,7 +440,7 @@ const textLink =
                 </div>
                 <p class={commits}>
                   Commits:{" "}
-                  <span data-pin={i} class="font-mono whitespace-nowrap text-accent-text">
+                  <span class="font-mono whitespace-nowrap text-accent-text">
                     {pins.join(" · ")}
                   </span>
                 </p>
@@ -446,7 +448,7 @@ const textLink =
             </tr>
           ))}
         </tbody>
-        <tfoot role="rowgroup" class="block md:table-footer-group">
+        <tfoot role="rowgroup" class="block lg:table-footer-group">
           <tr role="row" class={row}>
             <th role="rowheader" scope="row" class:list={[rowHead, "text-text-muted"]}>
               Total
@@ -462,7 +464,7 @@ const textLink =
                 <span class={totalNote}>each at whatever commit is latest that day</span>
               </p>
             </td>
-            <td role="cell" class:list={[withCell, "md:rounded-b-sm md:border-b"]}>
+            <td role="cell" class:list={[withCell, "lg:rounded-b-sm lg:border-b"]}>
               <p aria-hidden="true" class:list={[label, "text-accent-text"]}>
                 With Skillset
               </p>
@@ -739,16 +741,6 @@ const textLink =
       "[data-enter]",
       { opacity: [0, 1], y: [12, 0] },
       { duration: 0.5, ease, delay: stagger(0.06) },
-    );
-
-    // The same pins repeat in every row, so each row's pair fades up once as it scrolls into view.
-    inView(
-      "[data-pin]",
-      (pin) => {
-        const row = Number(pin.getAttribute("data-pin"));
-        animate(pin, { opacity: [0.3, 1] }, { duration: 0.4, ease, delay: row * 0.08 });
-      },
-      { margin: "0px 0px -12% 0px", amount: 1 },
     );
 
     // Dims the UI skills the task doesn't need as the comparison scrolls past.
