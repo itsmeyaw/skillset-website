@@ -7,7 +7,9 @@ import Terminal, { type Line } from "../components/Terminal.astro";
 import Layout from "../layouts/Layout.astro";
 import Mark from "../components/Mark.astro";
 
-const install = "npm install -g @itsmeyaw/skillset";
+const scripts = "https://skillset.itsmeyaw.id";
+const install = `curl -fsSL ${scripts}/install.sh | sh`;
+const installWindows = `irm ${scripts}/install.ps1 | iex`;
 const github = "https://github.com/itsmeyaw/skillset";
 const npm = "https://www.npmjs.com/package/@itsmeyaw/skillset";
 
@@ -170,7 +172,7 @@ const textLink =
       </p>
 
       <div class="mt-10 max-w-200" data-enter>
-        <CommandLine command={install} primary />
+        <CommandLine command={install} windows={installWindows} primary />
         <p class="mt-3 text-small text-text-muted">
           Or try it first with <code>npx @itsmeyaw/skillset --help</code>.
         </p>
@@ -557,11 +559,11 @@ const textLink =
       <div class:list={[wrap, "py-20 lg:py-24"]}>
         <h2 class="text-balance text-title">Install Skillset</h2>
         <p class="mt-6 max-w-[50ch] text-pretty text-lead text-text-secondary">
-          Install the CLI with npm, then run <code>skillset add --set my-set</code> to build your
-          first list.
+          Install the CLI, then run <code>skillset add --set my-set</code> to build your first list.
+          Prefer npm? Run <code>npm install -g @itsmeyaw/skillset</code>.
         </p>
         <div class="mt-10 max-w-200">
-          <CommandLine command={install} primary />
+          <CommandLine command={install} windows={installWindows} primary />
         </div>
         <p class="mt-6 flex flex-wrap gap-x-8 gap-y-2">
           <a href={`${github}#readme`} class:list={[textLink, "inline-flex min-h-11 items-center"]}>

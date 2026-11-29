@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Layout's inline script puts `win` on <html> for Windows visitors. */
+@custom-variant win (&:where(.win, .win *));
+
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-gabarito), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
