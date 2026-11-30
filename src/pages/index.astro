@@ -59,61 +59,143 @@ const use = (project: string): Line[] => [
   { out: "Installed caveman, grilling, tdd" },
 ];
 
-// Descriptions are the real SKILL.md ones; bar widths come from their lengths.
-const session = [
+// Descriptions are the real SKILL.md ones, listed alphabetically the way an agent sees them.
+const skills = [
   {
-    label: "3 skills for this task",
-    short: "Needed",
-    skills: [
-      {
-        name: "tdd",
-        description:
-          "Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions “red-green-refactor”, or wants integration tests.",
-      },
-      {
-        name: "grilling",
-        description:
-          "Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any ‘grill’ trigger phrases.",
-      },
-      {
-        name: "caveman",
-        description:
-          "Terse caveman voice: answer first, fluff gone, every technical fact kept. Use for /caveman, “caveman mode”, “talk like caveman”, “be brief”, “less tokens”. Stays on until “stop caveman” or “normal mode”.",
-      },
-    ],
+    name: "animate",
+    description:
+      "Build an animation from scratch, making the decisions in the order that determines whether it feels right — should it animate at all, what purpose, which tool, which properties, which curve and duration, how it interrupts, how it exits. Writes the implementation. Use when asked to animate something, add motion, make a component feel alive, or build a transition. For critiquing existing motion use review-animations; for auditing a whole codebase use improve-animations.",
   },
   {
-    label: "4 UI skills, loaded but not needed",
-    short: "Not needed",
-    unused: true,
-    skills: [
-      {
-        name: "frontend-design",
-        description:
-          "Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps with aesthetic direction, typography, and making choices that don’t read as templated defaults.",
-      },
-      {
-        name: "animate",
-        description:
-          "Build an animation from scratch, making the decisions in the order that determines whether it feels right — should it animate at all, what purpose, which tool, which properties, which curve and duration, how it interrupts, how it exits. Writes the implementation. Use when asked to animate something, add motion, make a component feel alive, or build a transition. For critiquing existing motion use review-animations; for auditing a whole codebase use improve-animations.",
-      },
-      {
-        name: "better-typography",
-        description:
-          "Sets and reviews how text renders, from the type scale and spacing to font features, wrapping, truncation and punctuation.",
-      },
-      {
-        name: "better-layout",
-        description:
-          "Sets grouping, alignment, reading order, responsive structure and room for translated text, so a layout holds up when it is resized, translated or mirrored.",
-      },
-    ],
+    name: "better-layout",
+    description:
+      "Sets grouping, alignment, reading order, responsive structure and room for translated text, so a layout holds up when it is resized, translated or mirrored.",
   },
-].map((group) => ({
-  ...group,
-  chars: group.skills.reduce((sum, { description }) => sum + description.length, 0),
-}));
-const sessionChars = session.reduce((sum, { chars }) => sum + chars, 0);
+  {
+    name: "better-typography",
+    description:
+      "Sets and reviews how text renders, from the type scale and spacing to font features, wrapping, truncation and punctuation.",
+  },
+  {
+    name: "better-writing",
+    description:
+      "Writes and reviews interface copy, from labels and errors to empty states and confirmations, so it matches the product’s voice and tells people what to do next.",
+  },
+  {
+    name: "caveman",
+    needed: true,
+    description:
+      "Terse caveman voice: answer first, fluff gone, every technical fact kept. Use for /caveman, “caveman mode”, “talk like caveman”, “be brief”, “less tokens”. Stays on until “stop caveman” or “normal mode”.",
+  },
+  {
+    name: "frontend-design",
+    description:
+      "Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps with aesthetic direction, typography, and making choices that don’t read as templated defaults.",
+  },
+  {
+    name: "grilling",
+    needed: true,
+    description:
+      "Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any ‘grill’ trigger phrases.",
+  },
+  {
+    name: "tdd",
+    needed: true,
+    description:
+      "Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions “red-green-refactor”, or wants integration tests.",
+  },
+];
+
+// Each server's real tool names: GitHub's default toolsets, Chrome DevTools' default categories,
+// Notion's hosted server, and Slack's reference server (@modelcontextprotocol/server-slack).
+const servers = [
+  {
+    name: "chrome-devtools",
+    tools:
+      "click drag fill fill_form handle_dialog hover press_key type_text upload_file click_at close_page list_pages navigate_page new_page select_page wait_for emulate resize_page performance_analyze_insight performance_start_trace performance_stop_trace get_network_request list_network_requests evaluate_script get_console_message get_css_styles lighthouse_audit list_console_messages screencast_start screencast_stop set_logpoints take_screenshot take_snapshot",
+  },
+  { name: "context7", needed: true, tools: "resolve-library-id query-docs" },
+  {
+    name: "figma",
+    tools:
+      "add_code_connect_map create_branch create_generative_plugin create_new_file create_session create_shader download_assets export_video generate_diagram generate_figma_design generate_image generate_vector_illustration get_code_connect_map get_code_connect_suggestions get_comments get_context_for_code_connect get_design_context get_figjam get_generative_plugin get_libraries get_metadata get_motion_context get_screenshot get_shader get_variable_defs list_file_shaders list_generative_plugins list_shaders search_design_system send_code_connect_mappings send_code_to_figma update_generative_plugin update_shader upload_assets use_figma weave_build_workflow weave_cancel_tool_run weave_find_model weave_get_model_run_output weave_get_node_catalog weave_get_tool_inputs weave_get_tool_run_output weave_get_workflow weave_list_tools weave_request_report weave_run_model weave_run_tool weave_search_workspace weave_upload_asset whoami",
+  },
+  {
+    name: "github",
+    needed: true,
+    tools:
+      "get_me get_team_members get_teams ui_get create_branch create_or_update_file create_repository delete_file delete_repository fork_repository get_commit get_file_contents get_latest_release get_release_by_tag get_tag list_branches list_commits list_releases list_repository_collaborators list_tags push_files search_code search_commits search_repositories add_issue_comment get_label issue_read issue_write list_issue_fields list_issue_types list_issues search_issues sub_issue_write update_issue_comment add_comment_to_pending_review add_reply_to_pull_request_comment create_pull_request list_pull_requests merge_pull_request pull_request_read pull_request_review_write search_pull_requests update_pull_request update_pull_request_branch search_users",
+  },
+  {
+    name: "notion",
+    tools:
+      "notion-search notion-connector-search notion-fetch notion-list-private-pages notion-list-shared-pages notion-list-favorite-pages notion-list-recent-pages notion-list-page-backlinks notion-get-teams notion-get-users notion-view-version notion-restore-pages notion-create-comment notion-get-comments notion-update-comment notion-delete-comment notion-set-comment-reaction notion-create-pages notion-update-page notion-move-pages notion-duplicate-page notion-delete-pages notion-create-database notion-create-view notion-update-view notion-delete-databases",
+  },
+  {
+    name: "playwright",
+    tools:
+      "browser_click browser_close browser_console_messages browser_drag browser_drop browser_emulate_media browser_evaluate browser_file_upload browser_fill_form browser_find browser_handle_dialog browser_hover browser_navigate browser_navigate_back browser_network_request browser_network_requests browser_press_key browser_resize browser_run_code_unsafe browser_select_option browser_snapshot browser_tabs browser_take_screenshot browser_type browser_wait_for",
+  },
+  {
+    name: "slack",
+    tools:
+      "slack_list_channels slack_post_message slack_reply_to_thread slack_add_reaction slack_get_channel_history slack_get_thread_replies slack_get_users slack_get_user_profile",
+  },
+];
+
+// Wider screens cap each server's tool list at 3 lines; phones cut every row to one.
+const groups = [
+  {
+    label: "Skills loaded",
+    look: "text-small text-text-secondary",
+    wide: "sm:overflow-visible sm:text-pretty",
+    entries: skills.map(({ name, description, needed }) => ({ name, text: description, needed })),
+  },
+  {
+    label: "MCP servers loaded",
+    look: "font-mono text-small text-text-secondary",
+    wide: "sm:line-clamp-3",
+    entries: servers.map(({ name, tools, needed }) => ({ name, text: tools, needed })),
+  },
+];
+// shortcut: shares are by characters shown, not tokens, and real MCP tool schemas weigh far more
+// than their names. Count with a tokenizer if the percentage ever needs to be exact.
+const entries = groups.flatMap(({ entries }) => entries);
+const chars = (list: typeof entries) => list.reduce((sum, { text }) => sum + text.length, 0);
+const neededShare = chars(entries.filter(({ needed }) => needed)) / chars(entries);
+const saved = 100 - Math.round(100 * neededShare);
+const kept = (list: { needed?: boolean }[]) => list.filter(({ needed }) => needed).length;
+const keptSkills = kept(skills);
+const keptServers = kept(servers);
+const all = `${skills.length} skills and ${servers.length} MCP servers`;
+const dropped = `${skills.length - keptSkills} skills and ${servers.length - keptServers} MCP servers`;
+const left = `${keptSkills} skills and ${keptServers} MCP servers`;
+
+// The hammer is three isometric blocks: each flat face plus a side face for every edge that faces
+// the depth axis. It is drawn at the moment of impact, its face on the box's top edge.
+const depth = [3, 2] as const;
+const block = (look: string, [x1, y1, x2, y2]: [number, number, number, number]) => {
+  const face = [
+    [x1, y1],
+    [x2, y1],
+    [x2, y2],
+    [x1, y2],
+  ] as const;
+  const next = (i: number) => face[(i + 1) % face.length]!;
+  const [dx, dy] = depth;
+  const sides = face.flatMap(([x, y], i) => {
+    const [nx, ny] = next(i);
+    // The corners run clockwise on screen, so an edge faces the depth axis when this is positive.
+    if ((ny - y) * dx - (nx - x) * dy <= 0) return [];
+    return [`${x},${y} ${nx},${ny} ${nx + dx},${ny + dy} ${x + dx},${y + dy}`];
+  });
+  return { look, face: face.join(" "), sides };
+};
+const hammer = [
+  block("fill-accent-solid", [16, 22, 57, 27]), // handle
+  block("fill-text-primary", [6, 12, 19, 36]), // head
+  block("fill-text-primary", [4.5, 34, 20.5, 40]), // striking face
+];
 
 // Server-rendered at the desktop size; the page script redraws them at the figure's real size.
 const cables = [0, 1, 2, 3].map((i) => cable(i, 800, 144));
@@ -218,145 +300,143 @@ const textLink =
     <section id="context" class:list={[wrap, "py-20 lg:py-24"]}>
       <h2 class="max-w-[24ch] text-balance text-title">Goodbye context bloat</h2>
       <p class="mt-6 max-w-[50ch] text-pretty text-lead text-text-secondary">
-        Global skills are nice, but they are not always useful and take space in your agent context.
+        Global skills and MCP servers are nice, but they are not always useful and take space in
+        your agent context.
       </p>
 
-      <figure
-        class="relative mt-12 grid overflow-hidden rounded-sm border border-border bg-bg-surface"
-        data-compare
-      >
-        <figcaption class="sr-only">
-          Without Skillset, the agent loads all 7 skills. With Skillset, the project installs only
-          the 3 this task needs.
-        </figcaption>
-        {/* With Skillset sits underneath; the Without panel on top is clipped to the slider position. */}
-        {/* Phones truncate each description to one line so the figure stays under 700px tall. */}
-        {[true, false].map((skillset) => (
-          <div
-            class:list={[
-              "col-start-1 row-start-1 bg-bg-surface",
-              { "[clip-path:inset(0_calc(100%-var(--pos))_0_0)]": !skillset },
-            ]}
-            style={skillset ? undefined : "--pos: 50%"}
-            data-pos={!skillset}
-            aria-hidden={skillset ? "true" : undefined}
-          >
-            <p
-              class:list={[
-                "border-b border-border-separator px-4 py-2.5 font-mono text-small sm:px-6",
-                skillset ? "text-right text-accent-text" : "text-text-muted",
-              ]}
-            >
-              {skillset ? "With" : "Without"} Skillset
+      {/* The button lies over the box, so a click anywhere on it shakes. The script unhides the button, hammer and hint. */}
+      <div class="relative mt-12" data-shake data-left={100 * neededShare} data-all={all}>
+        <button
+          type="button"
+          hidden
+          aria-label="Shake out the skills and MCP servers this task doesn’t need"
+          class="peer absolute inset-0 z-10 size-full cursor-pointer touch-manipulation rounded-sm"
+        ></button>
+        {/* The hammer swings from its grip and hangs into the gap above the box without taking space; clicks pass through it. */}
+        <span
+          hidden
+          aria-hidden="true"
+          class="pointer-events-none absolute right-1 bottom-full z-20 aspect-[60/42] w-20 sm:right-3 md:w-26"
+          data-hammer
+        >
+          <span
+            class="absolute top-full left-[23.3%] h-3 w-11 -translate-x-1/2 -translate-y-1/2 rounded-[50%] border-[1.5px] border-accent-solid opacity-0"
+            data-ripple
+          ></span>
+          <span class="absolute inset-0 origin-[91.67%_58.33%]" data-swing>
+            <svg viewBox="0 0 60 42" class="size-full overflow-visible">
+              {hammer.map(({ look, face, sides }) => (
+                <Fragment>
+                  {sides.map((points) => (
+                    <polygon points={points} class="fill-border-strong" />
+                  ))}
+                  <polygon
+                    points={face}
+                    class:list={[look, "stroke-bg-page"]}
+                    stroke-width="1"
+                    stroke-linejoin="round"
+                  />
+                </Fragment>
+              ))}
+            </svg>
+          </span>
+        </span>
+        <figure class="select-none overflow-hidden rounded-sm border border-border bg-bg-surface peer-hover:border-text-muted">
+          <figcaption class="sr-only">
+            An agent loaded with {all} for a backend task. Shaking the box drops the {dropped} the
+            task doesn’t need, leaving the {left} a Skillset installs for this project.
+          </figcaption>
+          <p class="flex items-baseline gap-4 border-b border-border-separator px-4 py-2.5 font-mono text-small sm:px-6">
+            <span class="text-text-muted" data-before>
+              Without Skillset
+            </span>
+            <span hidden class="text-accent-text" data-after>
+              With Skillset
+            </span>
+            {/* The button's label already says this, so screen readers skip it. */}
+            <span hidden aria-hidden="true" class="ms-auto text-end text-text-secondary" data-idle>
+              <span data-first>
+                <span class="pointer-coarse:hidden">Click</span>
+                <span class="hidden pointer-coarse:inline">Tap</span> to shake
+                <span class="max-sm:hidden"> out what this task doesn’t need</span>
+              </span>
+              <span hidden data-more>
+                Keep shaking
+                <span class="max-sm:hidden"> until only what this task needs is left</span>
+              </span>
+            </span>
+          </p>
+          <div class="p-4 sm:p-6">
+            <p class="text-small text-text-muted">Task</p>
+            <p class="mt-1 font-mono text-code text-text-primary">
+              Add rate limiting to POST /orders and open a PR
             </p>
-            <div class="p-4 sm:p-6">
-              <p class="text-small text-text-muted">Task</p>
-              <p class="mt-1 font-mono text-code text-text-primary">
-                Add rate limiting to POST /orders
-              </p>
-              {session.map(({ label, skills, unused }) => (
-                <div class="relative mt-6 sm:mt-8">
-                  <p class:list={["text-small text-text-muted", { invisible: skillset && unused }]}>
+            {/* content-start keeps rows at their own height while the script animates the list's height. */}
+            <div class="relative grid content-start" data-skills>
+              {groups.map(({ label, look, wide, entries }) => (
+                <Fragment>
+                  <p class="mt-6 text-small text-text-muted sm:mt-8" data-flip>
                     {label}
                   </p>
-                  {skillset && unused && (
-                    <p class="absolute inset-0 flex items-center justify-end text-right text-small text-text-muted">
-                      <span class="max-w-[16ch] sm:max-w-none">
-                        UI skills not installed in this project
-                      </span>
-                    </p>
-                  )}
-                  <dl
-                    class:list={[
-                      "mt-3 grid gap-y-3 sm:gap-y-4",
-                      { "opacity-70": unused && !skillset, invisible: unused && skillset },
-                    ]}
-                    data-unused={unused && !skillset}
-                  >
-                    {skills.map(({ name, description }) => (
-                      <div class="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-8">
+                  <dl class="mt-3 grid gap-y-3 sm:gap-y-4" data-look={look}>
+                    {entries.map(({ name, text, needed }) => (
+                      <div
+                        class="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-8"
+                        data-flip
+                        data-unused={needed ? undefined : ""}
+                      >
                         <dt class="font-mono text-code text-text-primary">{name}</dt>
-                        <dd class="truncate text-small text-text-secondary sm:overflow-visible sm:whitespace-normal sm:text-pretty">
-                          {description}
+                        <dd class:list={["truncate sm:whitespace-normal", look, wide]}>
+                          {needed
+                            ? text
+                            : text.split(" ").map((word) => (
+                                <Fragment>
+                                  <span class="whitespace-nowrap" data-word>
+                                    {word}
+                                  </span>{" "}
+                                </Fragment>
+                              ))}
                         </dd>
                       </div>
                     ))}
                   </dl>
-                </div>
+                </Fragment>
               ))}
             </div>
-            <div class="border-t border-border-separator px-4 py-4 sm:px-6">
-              <p class="text-small text-text-secondary">
-                Share of skill descriptions loaded, by length
+          </div>
+          <div class="border-t border-border-separator px-4 py-4 sm:px-6">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <p class="text-small text-text-secondary">Skill and MCP context loaded</p>
+              <p class="font-display text-heading tabular-nums text-text-primary">
+                <span data-percent>100</span>%
               </p>
-              <div
-                class="mt-3 grid gap-x-0.5"
-                style={`grid-template-columns: ${session.map(({ chars }) => `minmax(0, ${chars}fr)`).join(" ")}`}
-              >
-                {session.map(({ short, skills, chars, unused }) => (
-                  <div>
-                    <div aria-hidden="true" class="flex h-2 gap-0.5">
-                      {skills.map(({ description }) => (
-                        <span
-                          class:list={[
-                            "rounded-[1px]",
-                            !unused
-                              ? "bg-accent-solid"
-                              : skillset
-                                ? "bg-border-separator"
-                                : "bg-border-strong",
-                          ]}
-                          style={`flex: ${description.length} 1 0`}
-                        />
-                      ))}
-                    </div>
-                    <p
-                      class:list={[
-                        "mt-2 text-small tabular-nums text-text-muted",
-                        { "text-right": skillset && unused },
-                      ]}
-                    >
-                      {skillset && unused
-                        ? "Not installed"
-                        : `${short} ${Math.round((100 * chars) / sessionChars)}%`}
-                    </p>
-                  </div>
-                ))}
-              </div>
+            </div>
+            <div aria-hidden="true" class="mt-3 flex h-2 gap-0.5 rounded-[1px] bg-border-separator">
+              <span
+                class="rounded-[1px] bg-accent-solid"
+                style={`width: ${100 * neededShare}%`}
+              ></span>
+              <span class="flex-1 origin-left rounded-[1px] bg-border-strong" data-excess></span>
             </div>
           </div>
-        ))}
-        <input
-          type="range"
-          min="0"
-          max="100"
-          value="50"
-          aria-label="Compare without and with Skillset"
-          class="peer absolute inset-0 z-10 size-full cursor-ew-resize appearance-none bg-transparent opacity-0 [touch-action:pan-y] [&::-moz-range-thumb]:w-px [&::-webkit-slider-thumb]:w-px [&::-webkit-slider-thumb]:appearance-none"
-        />
-        <div
-          aria-hidden="true"
-          class="pointer-events-none absolute inset-0 translate-x-(--pos) peer-focus-visible:**:data-knob:outline-2 peer-focus-visible:**:data-knob:outline-offset-2 peer-focus-visible:**:data-knob:outline-border-focus"
-          style="--pos: 50%"
-          data-pos
-        >
-          <span class="absolute inset-y-0 left-0 w-px bg-accent-solid"></span>
-          <span
-            class="absolute top-1/2 left-0 flex size-9 -translate-1/2 items-center justify-center rounded-full border border-accent-solid bg-bg-surface text-accent-text"
-            data-knob
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              class="size-4"
-            >
-              <path d="m9 6-6 6 6 6M15 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </span>
-        </div>
-      </figure>
+        </figure>
+      </div>
+      <p
+        hidden
+        class="mt-4 flex flex-wrap items-baseline gap-x-4 text-small text-text-secondary"
+        data-done
+      >
+        Only the {left} this task needs are left, with {saved}% less context.
+        <button type="button" class:list={[textLink, "-my-3 inline-flex min-h-11 items-center"]}>
+          Start over
+        </button>
+      </p>
+      <p class="sr-only" aria-live="polite" data-status></p>
+      <div
+        aria-hidden="true"
+        class="pointer-events-none fixed inset-0 z-50 overflow-hidden"
+        data-fall
+      ></div>
     </section>
 
     <section id="why" class:list={[wrap, "py-20 lg:py-24"]}>
@@ -662,55 +742,290 @@ const textLink =
 </Layout>
 
 <script>
-  import { animate, hover, inView, resize, scroll, stagger } from "motion";
+  import { animate, hover, inView, resize, stagger } from "motion";
   import { cable } from "../components/cables";
 
   const ease = [0.23, 1, 0.32, 1] as const;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Icons stay translucent at rest and on hover, so the hover only firms them up.
-  const quick = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.2;
+  const quick = reduce ? 0 : 0.2;
   hover("[data-agent]", (el) => {
     animate(el, { opacity: 0.75 }, { duration: quick, ease });
     return () => animate(el, { opacity: 0.4 }, { duration: quick, ease });
   });
 
-  const compare = document.querySelector<HTMLElement>("[data-compare]");
-  const slider = compare?.querySelector("input");
-  if (compare && slider) {
-    // Only the clipped panel and the handle read --pos, so a drag doesn't restyle the whole figure.
-    const targets = compare.querySelectorAll<HTMLElement>("[data-pos]");
-    const move = () => {
-      for (const el of targets) el.style.setProperty("--pos", `${slider.value}%`);
-      slider.setAttribute("aria-valuetext", `${slider.value}% without Skillset shown`);
+  // Each click shakes the box and drops a tenth of every unneeded entry's words, so ten clicks
+  // leave only the skills and MCP servers the task needs.
+  const shake = document.querySelector<HTMLElement>("[data-shake]");
+  const done = document.querySelector<HTMLElement>("[data-done]");
+  if (shake && done) {
+    const button = shake.querySelector("button")!;
+    const box = shake.querySelector("figure")!;
+    const list = shake.querySelector<HTMLElement>("[data-skills]")!;
+    const percent = shake.querySelector("[data-percent]")!;
+    const excess = shake.querySelector<HTMLElement>("[data-excess]")!;
+    const [before, after, idle, first, more, hammer, swing, ripple] = [
+      "[data-before]",
+      "[data-after]",
+      "[data-idle]",
+      "[data-first]",
+      "[data-more]",
+      "[data-hammer]",
+      "[data-swing]",
+      "[data-ripple]",
+    ].map((s) => shake.querySelector<HTMLElement>(s)!);
+    const restart = done.querySelector("button")!;
+    const status = document.querySelector("[data-status]")!;
+    const fall = document.querySelector("[data-fall]")!;
+    const context = 100;
+    const contextLeft = Number(shake.dataset.left);
+    const shakes = 10;
+    const original = list.innerHTML;
+    const settle = reduce
+      ? { duration: 0 }
+      : ({ type: "spring", duration: 0.45, bounce: 0 } as const);
+    // The hammer rests lifted and swings down from its grip; the box reacts when the face lands.
+    const lifted = 14;
+    const impact = reduce ? 0 : 0.08;
+    animate(swing, { rotate: lifted }, { duration: 0 });
+
+    type Row = { row: HTMLElement; words: HTMLElement[]; per: number; look: string };
+    let rows: Row[] = [];
+    let total = 0;
+    const length = (words: HTMLElement[]) =>
+      words.reduce((sum, w) => sum + w.textContent!.length, 0);
+    const load = () => {
+      rows = [...list.querySelectorAll<HTMLElement>("[data-unused]")].map((row) => {
+        const words = [...row.querySelectorAll<HTMLElement>("[data-word]")];
+        const look = row.parentElement!.dataset.look!;
+        return { row, words, per: Math.ceil(words.length / shakes), look };
+      });
+      total = rows.reduce((sum, { words }) => sum + length(words), 0);
     };
-    slider.addEventListener("input", move);
-    // Touch browsers only drag a range by its thumb, which is 1px here, so a horizontal swipe anywhere sets the value.
-    // The drag waits for 8px of mostly sideways travel, so a vertical scroll that starts here doesn't nudge the handle.
-    let touch: { x: number; y: number; left: number; width: number; dragging: boolean } | null =
-      null;
-    slider.addEventListener("pointerdown", (e) => {
-      if (e.pointerType === "mouse") return;
-      const { left, width } = slider.getBoundingClientRect();
-      touch = { x: e.clientX, y: e.clientY, left, width, dragging: false };
+    load();
+
+    // The number on screen, so a new count runs on from wherever the last one got to.
+    let shown = context;
+    let counting: ReturnType<typeof animate> | undefined;
+    const count = (to: number) => {
+      counting?.stop();
+      counting = animate(shown, to, {
+        duration: reduce ? 0 : 0.6,
+        ease,
+        onUpdate: (value) => {
+          shown = value;
+          percent.textContent = String(Math.round(value));
+        },
+      });
+      animate(
+        excess,
+        { scaleX: (to - contextLeft) / (context - contextLeft) },
+        { duration: reduce ? 0 : 0.6, ease },
+      );
+    };
+
+    // Words fall like thrown objects: a small hop, then gravity until they leave the screen.
+    const gravity = 2600; // px/s²: a word crosses a laptop screen in under a second
+    const rise = [1 / 3, 2 / 3, 2 / 3, 1] as const; // exact quadratic ease-out, the hop's slowing climb
+    const drop = [1 / 3, 0, 2 / 3, 1 / 3] as const; // exact quadratic ease-in, the fall's speeding up
+    const throwOut = (text: string, { left, top }: DOMRect, type: string) => {
+      const bit = document.createElement("span");
+      bit.textContent = text;
+      bit.className = `absolute whitespace-nowrap ${type}`;
+      // normal line height makes the clone's box match the inline box it was measured from
+      Object.assign(bit.style, { left: `${left}px`, top: `${top}px`, lineHeight: "normal" });
+      fall.append(bit);
+      if (reduce) {
+        animate(bit, { opacity: 0 }, { duration: 0.2 }).then(() => bit.remove());
+        return;
+      }
+      const hop = 8 + Math.random() * 24;
+      const floor = innerHeight - top + 24;
+      const up = Math.sqrt((2 * hop) / gravity);
+      const duration = up + Math.sqrt((2 * (floor + hop)) / gravity);
+      const delay = impact + Math.random() * 0.06;
+      animate(
+        bit,
+        {
+          x: (Math.random() - 0.5) * 140,
+          y: [0, -hop, floor],
+          rotate: (Math.random() - 0.5) * 100,
+        },
+        {
+          duration,
+          delay,
+          ease: "linear",
+          y: { duration, delay, times: [0, up / duration, 1], ease: [rise, drop] },
+        },
+      ).then(() => bit.remove());
+    };
+
+    // The hammer taps the box a few times whenever it comes on screen, until the first shake.
+    let tapping: ReturnType<typeof animate>[] = [];
+    const stopTapping = () => tapping.splice(0).forEach((run) => run.cancel());
+    const watch = () =>
+      reduce
+        ? () => {}
+        : inView(hammer, () => {
+            const loop = { duration: 2.4, repeat: 3 };
+            const hit = 0.55;
+            tapping = [
+              animate(
+                swing,
+                { rotate: [lifted, lifted, lifted + 10, 0, 6, 0, lifted] },
+                {
+                  ...loop,
+                  times: [0, 0.3, 0.45, hit, 0.62, 0.68, 1],
+                  ease: ["linear", "easeOut", "easeIn", "easeOut", "easeIn", "easeInOut"],
+                },
+              ),
+              animate(
+                ripple,
+                { scale: [0.4, 0.4, 0.4, 1.4, 1.4], opacity: [0, 0, 1, 0, 0] },
+                { ...loop, times: [0, hit - 0.01, hit, 0.85, 1] },
+              ),
+              animate(
+                box,
+                { y: [0, 0, 2, 0, 0] },
+                { ...loop, times: [0, hit, hit + 0.02, 0.66, 1] },
+              ),
+            ];
+            return stopTapping;
+          });
+    let stopWatching = watch();
+
+    // Kept so Start over can stop a list that is still settling.
+    let settling: ReturnType<typeof animate> | undefined;
+    const settleHeight = (from: number) => {
+      list.style.height = "";
+      const to = list.offsetHeight;
+      if (to === from) return;
+      settling?.stop();
+      settling = animate(list, { height: [from, to] }, settle);
+      settling.then(() => {
+        if (list.offsetHeight === to) list.style.height = "";
+      });
+    };
+
+    let finished = false;
+    button.addEventListener("click", () => {
+      stopWatching();
+      stopTapping();
+      first.hidden = true;
+      more.hidden = false;
+      if (!reduce) {
+        animate(
+          swing,
+          { rotate: [null, 0, 6, 0, lifted] },
+          {
+            duration: 0.5,
+            times: [0, 0.16, 0.3, 0.4, 1],
+            ease: ["easeIn", "easeOut", "easeIn", "easeInOut"],
+          },
+        );
+        animate(
+          ripple,
+          { scale: [0.4, 1.4], opacity: [1, 0] },
+          { duration: 0.35, delay: impact, ease },
+        );
+        animate(
+          box,
+          { x: [null, -8, 7, -5, 3, 0], rotate: [null, -0.8, 0.6, -0.4, 0.2, 0] },
+          { duration: 0.45, ease: "easeInOut", delay: impact },
+        );
+      }
+      if (!rows.length) return;
+
+      // Read every position first, then change the DOM once.
+      const items = [...list.querySelectorAll<HTMLElement>("[data-flip]")];
+      const listTop = list.getBoundingClientRect().top;
+      const tops = items.map((el) => el.getBoundingClientRect().top - listTop);
+      const height = list.offsetHeight;
+      const thrown: [string, DOMRect, string][] = [];
+      const gone: HTMLElement[] = [];
+      for (const r of rows) {
+        // Rows clip their text (one line on phones, 3 lines of tools on wider screens), so whole
+        // visible words go first and the rest slide into view. A clipped word leaves unthrown.
+        const edge = r.row.querySelector("dd")!.getBoundingClientRect();
+        const picks = r.words
+          .map((word) => {
+            const rect = word.getBoundingClientRect();
+            const shown = rect.right <= edge.right + 1 && rect.bottom <= edge.bottom + 1;
+            return { word, rect, shown, order: Math.random() };
+          })
+          .sort((a, b) => Number(b.shown) - Number(a.shown) || a.order - b.order)
+          .slice(0, r.per);
+        for (const { word, rect, shown } of picks) {
+          if (shown) thrown.push([word.textContent!, rect, r.look]);
+          gone.push(word);
+        }
+        r.words = r.words.filter((word) => !picks.some((p) => p.word === word));
+        if (!r.words.length) {
+          const name = r.row.querySelector("dt")!;
+          thrown.push([
+            name.textContent!,
+            name.getBoundingClientRect(),
+            "font-mono text-code text-text-primary",
+          ]);
+          gone.push(r.row);
+        }
+      }
+      gone.forEach((el) => el.remove());
+      rows = rows.filter(({ words }) => words.length);
+      thrown.forEach((args) => throwOut(...args));
+
+      // The rows left close the gaps by sliding up while the list shrinks, both on one spring.
+      settleHeight(height);
+      items.forEach((el, i) => {
+        const shift = tops[i]! - el.offsetTop;
+        if (el.isConnected && Math.abs(shift) > 0.5) animate(el, { y: [shift, 0] }, settle);
+      });
+
+      const left = rows.reduce((sum, { words }) => sum + length(words), 0);
+      const to = contextLeft + ((context - contextLeft) * left) / total;
+      count(to);
+      if (rows.length) {
+        status.textContent = `${Math.round(to)}% of the skill and MCP context still loaded`;
+        return;
+      }
+      finished = true;
+      status.textContent = done.firstChild!.textContent!.trim();
+      // Nothing is left to shake, so the box stops being a button and focus moves to Start over.
+      button.hidden = before.hidden = idle.hidden = true;
+      after.hidden = done.hidden = false;
+      restart.focus();
+      if (!reduce) {
+        animate(hammer, { opacity: 0 }, { duration: 0.2, ease });
+        animate([after, done], { opacity: [0, 1] }, { duration: 0.3, ease, delay: 0.3 });
+      } else hammer.style.opacity = "0";
     });
-    slider.addEventListener("pointermove", (e) => {
-      if (!touch) return;
-      const dx = Math.abs(e.clientX - touch.x);
-      if (!touch.dragging && (dx < 8 || dx < Math.abs(e.clientY - touch.y))) return;
-      touch.dragging = true;
-      slider.value = String(Math.round((100 * (e.clientX - touch.left)) / touch.width));
-      move();
+
+    restart.addEventListener("click", () => {
+      if (!finished) return;
+      finished = false;
+      const height = list.offsetHeight;
+      settling?.stop();
+      list.innerHTML = original;
+      settleHeight(height);
+      load();
+      count(context);
+      button.hidden = before.hidden = idle.hidden = first.hidden = false;
+      after.hidden = done.hidden = more.hidden = true;
+      if (!reduce) {
+        animate(list, { opacity: [0, 1] }, { duration: 0.3, ease });
+        animate(hammer, { opacity: 1 }, { duration: 0.2, ease });
+      } else hammer.style.opacity = "";
+      status.textContent = `All ${shake.dataset.all} are loaded again`;
+      button.focus();
+      stopWatching = watch();
     });
-    // pan-y hands vertical swipes to the browser, which fires pointercancel.
-    for (const type of ["pointerup", "pointercancel"]) {
-      slider.addEventListener(type, () => (touch = null));
-    }
-    move(); // the browser may restore a dragged value on back navigation
+
+    button.hidden = hammer.hidden = idle.hidden = false;
   }
 
   // Nothing below runs with reduced motion, because every state is already readable without it.
   // It also stays off once the 0.8s fallback in Layout has shown the hero, so a late script can't hide it again.
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!reduce && document.documentElement.classList.contains("js")) {
     animate(
       "[data-enter]",
@@ -876,18 +1191,6 @@ const textLink =
         { amount: 0.5 },
       );
     }
-
-    // Dims the UI skills the task doesn't need as the comparison scrolls past.
-    const handOff = (selector: string, opacity: [number, number]) => {
-      const output = document.querySelector(selector);
-      if (!output) return;
-      scroll(animate(output, { opacity }, { ease: "linear" }), {
-        target: output,
-        offset: ["start 0.8", "start 0.3"],
-      });
-    };
-    // The UI skills a backend agent loads anyway. Their smaller grey descriptions need 0.7 to stay at 4.78:1.
-    handOff("[data-unused]", [1, 0.7]);
 
     // Light runs down each cable into Skillset, on a loop, while the figure is on screen.
     const svg = document.querySelector<SVGSVGElement>("[data-cables]");
