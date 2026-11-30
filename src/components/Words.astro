@@ -14,6 +14,8 @@ const split = (word: string) => {
   const at = mark ? word.indexOf(mark) : -1;
   return at < 0 ? [word, "", ""] : [word.slice(0, at), mark, word.slice(at + mark!.length)];
 };
+// A path too long for the line breaks after a slash before it breaks anywhere.
+const slashes = (text = "") => text.split(/(?<=\/)(?!\/)/);
 ---
 
 {text.split(/( +)/).map((part) => {
@@ -21,9 +23,19 @@ const split = (word: string) => {
   const [before, marked, after] = split(part);
   return (
     <span class="inline-block max-w-full indent-0 wrap-anywhere">
-      {before}
+      {slashes(before).map((piece, i) => (
+        <>
+          {i > 0 && <wbr />}
+          {piece}
+        </>
+      ))}
       <span class="text-accent-text">{marked}</span>
-      {after}
+      {slashes(after).map((piece, i) => (
+        <>
+          {i > 0 && <wbr />}
+          {piece}
+        </>
+      ))}
     </span>
   );
 })}

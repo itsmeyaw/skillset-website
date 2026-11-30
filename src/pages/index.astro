@@ -38,27 +38,25 @@ const label = "mb-3 font-mono text-small lg:hidden";
 const commands = "grid gap-2 text-code";
 const total = "block text-heading font-display";
 
-// Output below matches real runs of skillset 0.4.2; the pins are from the run that first built my-set.
+// Commands and output below are from real runs of skillset 0.4.2, with -y so no prompt stops the run.
+// The set is named programming here, and its pins are the ones in my-set.json further down the page. The install prints the same for every project.
 const build: Line[] = [
-  { cmd: "skillset skill add mattpocock/skills -s grilling -s tdd --set my-set" },
-  { out: "Added grilling, tdd to /Users/you/.skillset/my-set.json" },
-  { cmd: "skillset skill add juliusbrussee/caveman -s caveman --set my-set" },
-  { out: "Added caveman to /Users/you/.skillset/my-set.json" },
-  { cmd: "skillset ls --set my-set" },
+  { cmd: "skillset skill add mattpocock/skills -s grilling -s tdd --set programming -y" },
+  { out: "Added grilling, tdd to /Users/you/.skillset/programming.json" },
+  { cmd: "skillset skill add juliusbrussee/caveman -s caveman --set programming -y" },
+  { out: "Added caveman to /Users/you/.skillset/programming.json" },
+  { cmd: "skillset ls --set programming" },
   { out: "caveman  juliusbrussee/caveman  9b24366" },
   { out: "grilling  mattpocock/skills  5863806" },
   { out: "tdd  mattpocock/skills  5863806" },
 ];
 
-const use: Line[] = [
-  { cmd: "cd ~/projects/some-project" },
-  { cmd: "skillset install my-set -y" },
+const projects = ["api", "web", "docs", "cli", "mobile"];
+const use = (project: string): Line[] => [
+  { cmd: `cd ~/projects/${project}` },
+  { cmd: "skillset install programming -y" },
   { out: "Fetching 2 source(s)…" },
   { out: "Installed caveman, grilling, tdd" },
-  { cmd: "ls .agents/skills" },
-  { out: "caveman  grilling  tdd" },
-  { cmd: "ls" },
-  { out: "skills-lock.json" },
 ];
 
 // Descriptions are the real SKILL.md ones; bar widths come from their lengths.
@@ -453,42 +451,47 @@ const textLink =
     </section>
 
     <section id="how" class:list={[wrap, "py-20 lg:py-24"]}>
-      <h2 class="max-w-[24ch] text-balance text-title">Two steps are all you need</h2>
+      <h2 class="text-balance text-title">
+        <span class="inline-block lg:block">Build it once.</span>{" "}
+        <span class="inline-block lg:block">Install it in every project.</span>
+      </h2>
 
-      <div class="mt-12 grid gap-y-16 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-5">
-        <div class="grid gap-y-5 lg:row-span-4 lg:grid-rows-subgrid">
-          <h3 class="text-heading">
-            <span
-              aria-hidden="true"
-              class="mb-4 flex size-9 items-center justify-center rounded-full border border-text-primary/30 bg-[rgb(255_255_255/0.05)] font-mono text-sm tabular-nums text-text-primary"
-            >
-              1
-            </span>
-            Build your Skillset (Once)
-          </h3>
+      {/* 7:5 from lg and 8:4 from xl: below that the 4-column card is too narrow for the install lines. */}
+      <ol role="list" class="mt-12 grid gap-y-16 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-5">
+        <li class="grid gap-y-5 lg:col-span-7 lg:row-span-2 lg:grid-rows-subgrid xl:col-span-8">
           <p class="max-w-[62ch] text-pretty text-text-secondary">
-            Add all your favorite skills for a single work type.
+            Add skills from any Git repository to one list on your machine.
           </p>
-          <CommandLine command="skillset skill add --set my-set" />
-          <Terminal title="Any directory" lines={build} class="lg:self-start" />
-        </div>
-        <div class="grid gap-y-5 lg:row-span-4 lg:grid-rows-subgrid">
-          <h3 class="text-heading">
-            <span
-              aria-hidden="true"
-              class="mb-4 flex size-9 items-center justify-center rounded-full border border-text-primary/30 bg-[rgb(255_255_255/0.05)] font-mono text-sm tabular-nums text-text-primary"
-            >
-              2
-            </span>
-            Install it in any project
-          </h3>
-          <p class="max-w-[62ch] text-pretty text-text-secondary">
-            Install the exact same skill for all your projects.
-          </p>
-          <CommandLine command="skillset install my-set" />
-          <Terminal title="~/projects/some-project" lines={use} class="lg:self-start" />
-        </div>
-      </div>
+          <Terminal lines={build} class="lg:self-start" />
+        </li>
+        <li class="grid gap-y-5 lg:col-span-5 lg:row-span-2 lg:grid-rows-subgrid xl:col-span-4">
+          <p class="max-w-[62ch] text-pretty text-text-secondary">Install it everywhere.</p>
+          {/* Three terminals stacked in one grid cell, so the deck is as tall as the tallest. Without the script the front one shows the api install and the other two sit behind it as strips. */}
+          <div class="pb-4 lg:self-start lg:pb-6" data-deck data-projects={projects.join(",")}>
+            <Terminal lines={use(projects[0]!)} class="sr-only" />
+            <div class="grid" aria-hidden="true">
+              {/* The longest name sets the height, so a project that wraps never changes it. */}
+              <Terminal lines={use("mobile")} class="invisible [grid-area:1/1]" />
+              {[2, 1, 0].map((depth) => (
+                <Terminal
+                  lines={use(projects[depth]!)}
+                  class:list={[
+                    "origin-bottom [grid-area:1/1] data-[slot=front]:z-10 data-[slot=front]:border-border-strong data-[slot=back]:border-border-separator",
+                    depth === 1 &&
+                      "data-strip:mx-2 data-strip:translate-y-2 lg:data-strip:mx-3 lg:data-strip:translate-y-3",
+                    depth === 2 &&
+                      "data-strip:mx-4 data-strip:translate-y-4 lg:data-strip:mx-6 lg:data-strip:translate-y-6",
+                    depth > 0 && "data-strip:[&>pre]:hidden",
+                  ]}
+                  data-card
+                  data-strip={depth > 0 ? "" : undefined}
+                  data-slot={["front", "middle", "back"][depth]}
+                />
+              ))}
+            </div>
+          </div>
+        </li>
+      </ol>
     </section>
 
     <section id="pins" class:list={[wrap, "py-20 lg:py-24"]}>
@@ -714,6 +717,165 @@ const textLink =
       { opacity: [0, 1], y: [12, 0] },
       { duration: 0.5, ease, delay: stagger(0.06) },
     );
+
+    // The install card is a deck of terminals. The front one types a project's install and leaves downwards,
+    // the others step forward and a fresh one fades in at the back, for as long as the deck is on screen.
+    // All the text stays in the layout, only hidden until it is typed, so the deck never changes height.
+    // A strip is one step of 8px (12px from lg) down and in on each side.
+    const deck = document.querySelector<HTMLElement>("[data-deck]");
+    if (deck) {
+      const projects = deck.dataset.projects!.split(",");
+      const wide = matchMedia("(min-width: 64rem)");
+      const slots = ["front", "middle", "back", "spare"];
+      const card = (el: HTMLElement) => {
+        const pre = el.querySelector("pre")!;
+        return { el, lines: [...pre.children] as HTMLElement[], chars: [] as HTMLElement[][] };
+      };
+      type Card = ReturnType<typeof card>;
+      // The cards sit back to front in the page, so the last is the one in front. The fourth is a copy of the
+      // back one that waits out of sight to be the next back card.
+      const shown = [...deck.querySelectorAll<HTMLElement>("[data-card]")].reverse();
+      const spare = shown[2]!.cloneNode(true) as HTMLElement;
+      shown[2]!.before(spare);
+      const order = [...shown, spare].map(card);
+      let project = 0; // the front card's
+
+      // A strip's inset is its depth in steps, so the scale that gives it depends on the card's width, which only the script knows.
+      const step = () => (wide.matches ? 12 : 8);
+      const pose = (depth: number, y = depth * step()) =>
+        `translateY(${y}px) scaleX(${1 - (2 * depth * step()) / order[0]!.el.offsetWidth})`;
+      const place = () =>
+        order.forEach(({ el }, i) => {
+          el.dataset.slot = slots[i]!;
+          el.style.zIndex = String(4 - i);
+          el.style.opacity = i < 3 ? "" : "0";
+          el.style.transform = pose(i);
+        });
+
+      // A command rebuilt as one span per character, inside the word spans Words.astro makes so it wraps the same.
+      const spread = (line: HTMLElement, command: string) => {
+        const chars: HTMLElement[] = [];
+        line.replaceChildren(
+          line.firstElementChild!,
+          ...command.split(/( +)/).map((part) => {
+            if (!part.trim()) return part;
+            const word = document.createElement("span");
+            word.className = "inline-block max-w-full indent-0 wrap-anywhere";
+            for (const char of part) {
+              const span = document.createElement("span");
+              span.className = "invisible";
+              span.textContent = char;
+              chars.push(span);
+              word.append(span);
+            }
+            return word;
+          }),
+        );
+        return chars;
+      };
+      const text = (line: HTMLElement) => line.textContent!.replace(/^\$ /, "");
+      const lead = text(order[0]!.lines[0]!).slice(0, -projects[0]!.length);
+      const install = text(order[0]!.lines[1]!);
+      // Empties a card for the project, with its text still in the layout.
+      const blank = (c: Card, n: number) => {
+        c.chars = [
+          spread(c.lines[0]!, lead + projects[n % projects.length]),
+          spread(c.lines[1]!, install),
+        ];
+        c.lines.forEach((line) => line.classList.add("invisible"));
+      };
+
+      // Without the script a strip is a narrower, emptied card. From here on it is a full card, scaled.
+      for (const { el } of order) delete el.dataset.strip;
+      order.forEach((c, i) => blank(c, i));
+      place();
+      resize(deck, place);
+
+      // Every wait is a run in this set. A cancelled run never finishes, so whatever awaited it never goes on,
+      // and one cancel stops the whole loop.
+      const runs = new Set<ReturnType<typeof animate>>();
+      const track = async (run: ReturnType<typeof animate>) => {
+        runs.add(run);
+        await run.finished;
+        runs.delete(run);
+      };
+      const wait = (seconds: number, onUpdate?: (progress: number) => void) =>
+        track(animate(0, 1, { duration: seconds, ease: "linear", onUpdate }));
+      const type = (c: Card, i: number) => {
+        const chars = c.chars[i]!;
+        let revealed = 0;
+        c.lines[i]!.classList.remove("invisible");
+        return wait(chars.length * 0.035, (progress) => {
+          while (revealed < Math.floor(progress * chars.length))
+            chars[revealed++]!.classList.remove("invisible");
+        });
+      };
+      const show = (c: Card, i: number) => c.lines[i]!.classList.remove("invisible");
+
+      // The front card drops 24px as it fades. At the same time the others step forward, and the spare rises
+      // from one step further back as it fades in. Then the card that left becomes the spare for the next project.
+      const move = async () => {
+        const leaving = order.shift()!;
+        order.push(leaving);
+        project++;
+        order.forEach(({ el }, i) => {
+          if (i < 3) {
+            el.dataset.slot = slots[i]!;
+            el.style.zIndex = String(4 - i);
+          } else el.style.zIndex = "5";
+        });
+        await Promise.all([
+          // It fades out faster than it drops, so its top border never crosses the new front card.
+          track(animate(leaving.el, { opacity: [1, 0] }, { duration: 0.2, ease })),
+          track(
+            animate(leaving.el, { transform: [pose(0), pose(0, 24)] }, { duration: 0.35, ease }),
+          ),
+          ...order
+            .slice(0, 3)
+            .map(({ el }, i) =>
+              track(
+                animate(
+                  el,
+                  { transform: [pose(i + 1), pose(i)], ...(i === 2 && { opacity: [0, 1] }) },
+                  { duration: 0.5, ease },
+                ),
+              ),
+            ),
+        ]);
+        blank(leaving, project + 3);
+        place();
+      };
+      const loop = async () => {
+        for (;;) {
+          const front = order[0]!;
+          await wait(0.3);
+          await type(front, 0);
+          await wait(0.25);
+          await type(front, 1);
+          await wait(0.4);
+          show(front, 2);
+          await wait(0.6);
+          show(front, 3);
+          await wait(2);
+          await move();
+        }
+      };
+      // Half on screen, so the first command isn't typed before anyone can see it.
+      inView(
+        deck,
+        () => {
+          place(); // a move cut short leaves the cards mid-way
+          blank(order[0]!, project);
+          blank(order[3]!, project + 3);
+          loop();
+          return () => {
+            runs.forEach((run) => run.cancel());
+            runs.clear();
+          };
+        },
+        { amount: 0.5 },
+      );
+    }
 
     // Dims the UI skills the task doesn't need as the comparison scrolls past.
     const handOff = (selector: string, opacity: [number, number]) => {
