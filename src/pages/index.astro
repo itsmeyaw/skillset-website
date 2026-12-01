@@ -222,29 +222,23 @@ const file: Line[] = [
   { out: "}" },
 ];
 
-// The team belt: machines pass under one install. The pins are the file's, the output is install's real
-// output, and skills-lock.json is the file the Skills CLI writes, with each skill's commit as its ref.
-const teamCommands = [
-  "skillset install",
-  "skillset install https://your-org.example/skillset.json",
+// The team belt: machines pass under one install and print its real output. Each source is a form
+// install takes: a .json path (committed in the repo, or a file someone sent) or an HTTPS URL.
+const teamSources = [
+  "./skillset.json",
+  "https://your-org.example/skillset.json",
+  "~/Downloads/skillset.json",
 ];
-const teamVia = ["repo", "URL"];
 const teamHosts = [
-  { host: "you@laptop", via: 0 },
-  { host: "teammate@laptop", via: 1 },
-  { host: "ci@runner", via: 0 },
-  { host: "new-hire@laptop", via: 1 },
-  { host: "teammate@desktop", via: 1 },
-];
-const teamPins = [
-  ["caveman", "9b24366"],
-  ["grilling", "5863806"],
-  ["tdd", "5863806"],
+  { host: "you@laptop", source: 0 },
+  { host: "teammate@laptop", source: 1 },
+  { host: "ci@runner", source: 0 },
+  { host: "new-hire@laptop", source: 2 },
+  { host: "teammate@desktop", source: 1 },
 ];
 const teamOutput = ["Fetching 2 source(s)…", "Installed caveman, grilling, tdd"];
 // One station per slot from -4 to 8, enough to cover the widest band through a whole cycle of hosts.
-// The page script runs the belt; without it the two stations either side of the head show, both stamped,
-// one from the repo and one from the URL.
+// The page script runs the belt; without it the two stations either side of the head show, stamped.
 const stations = Array.from({ length: 13 }, (_, i) => i - 4).map((at) => ({
   at,
   ...teamHosts[(at + 2 * teamHosts.length) % teamHosts.length]!,
@@ -629,58 +623,51 @@ const textLink =
           Built for collaboration
         </h2>
         <p class="mx-auto mt-6 max-w-[52ch] text-pretty text-center text-lead text-text-secondary">
-          A Skillset is one plain JSON file. Commit <code>skillset.json</code> to your repo, or
-          publish it at any HTTPS URL. Everyone who runs <code>skillset install</code> gets the same
-          skills at the same commits. No accounts, no cloud service.
+          A Skillset is one plain JSON file that you can share with anyone.
         </p>
       </div>
 
       <figure class="mx-auto mt-14 max-w-360 overflow-hidden" data-belt>
         <figcaption class="sr-only">
-          Laptops, a CI runner and a new hire’s laptop pass one by one under skillset install, run
-          in the repo or with the file’s HTTPS URL. Every machine comes out with caveman, grilling
-          and tdd installed, and its skills-lock.json records the same commits as skillset.json.
+          Laptops, a CI runner and a new hire’s laptop pass one by one under skillset install, each
+          given the same Skillset as a file path or an HTTPS URL. Every machine comes out with
+          caveman, grilling and tdd installed.
         </figcaption>
         <div aria-hidden="true" class="font-mono text-xs sm:text-small">
-          <div class="flex flex-col items-center px-6">
-            <div class="max-w-full rounded-sm border border-border-strong bg-bg-raised">
-              <div class="grid gap-1 border-b border-border-separator px-4 py-3">
-                {teamCommands.map((command, via) => (
-                  <p class="ps-[2ch] -indent-[2ch] text-text-primary" data-command={via}>
-                    <span class="text-accent-text">$ </span>
-                    <Words text={command} />
-                  </p>
-                ))}
-              </div>
-              <div class="px-4 py-3">
-                <p class="text-text-muted">skillset.json</p>
-                <p class="mt-1 grid sm:flex sm:flex-wrap sm:gap-x-5">
-                  {teamPins.map(([name, commit]) => (
-                    <span>
-                      <span class="text-text-secondary">{name}</span>{" "}
-                      <span class="text-accent-text">{commit}</span>
+          <div class="flex flex-col items-center px-6" data-head>
+            <div class="max-w-full rounded-sm border border-border-strong bg-bg-raised px-4 py-3">
+              {/* Every source sits in one grid cell, so the head keeps the size of the longest one. */}
+              <p class="ps-[2ch] -indent-[2ch] text-text-primary">
+                <span class="text-accent-text">$ </span>
+                <Words text="skillset install" />{" "}
+                <span class="inline-grid max-w-full overflow-hidden indent-0 align-top">
+                  {teamSources.map((source, i) => (
+                    <span
+                      class:list={[
+                        "col-start-1 row-start-1",
+                        i !== teamHosts[0]!.source && "opacity-0",
+                      ]}
+                      data-source={i}
+                    >
+                      <Words text={source} />
                     </span>
                   ))}
-                </p>
-              </div>
+                </span>
+              </p>
             </div>
-            <span class="relative h-10 w-0.5 overflow-hidden">
+            <span class="relative h-10 w-0.5 overflow-hidden" data-drop>
               <span class="absolute inset-y-0 left-0 w-px bg-border"></span>
-              <span
-                class="absolute inset-x-0 top-0 h-6 bg-accent-solid opacity-0"
-                data-streak
-              ></span>
             </span>
           </div>
 
-          {/* The stations ride a belt that fades out at both ends. The invisible one reserves their height. */}
+          {/* The stations ride a belt that fades out at both ends. */}
           <div class="[mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)] sm:[mask-image:linear-gradient(90deg,transparent,#000_22%,#000_78%,transparent)] lg:[mask-image:linear-gradient(90deg,transparent,#000_15%,#000_85%,transparent)]">
             {/* The track is one card wide, so a station is 100% plus the gap. The station at 0 stays in the flow and sets the height. */}
             <div
               class="relative mx-auto w-52 sm:w-80 sm:[transform:translateX(calc(50%+0.75rem))]"
               data-track
             >
-              {stations.map(({ at, host, via, stamped, shown }) => (
+              {stations.map(({ at, host, source, stamped, shown }) => (
                 <div
                   class:list={[
                     at ? "absolute top-0 left-0 w-full" : "relative",
@@ -689,7 +676,7 @@ const textLink =
                   ]}
                   style={`transform: translateX(calc(${at} * (100% + 1.5rem)))`}
                   data-station={at}
-                  data-via={via}
+                  data-source={source}
                 >
                   <div class="relative rounded-sm border border-border-separator bg-bg-surface">
                     <span
@@ -699,16 +686,7 @@ const textLink =
                       ]}
                       data-ring
                     ></span>
-                    <span
-                      class="absolute -inset-px rounded-sm border border-accent-solid opacity-0"
-                      data-flash
-                    ></span>
-                    <p class="flex items-center justify-between gap-2 border-b border-border-separator px-3 py-2 text-text-muted">
-                      {host}
-                      <span class="rounded-sm border border-border-separator px-1.5 text-xs leading-5">
-                        {teamVia[via]}
-                      </span>
-                    </p>
+                    <p class="border-b border-border-separator px-3 py-2 text-text-muted">{host}</p>
                     <div class="px-3 py-3 leading-5 sm:leading-6">
                       {teamOutput.map((line, i) => (
                         <p
@@ -722,23 +700,10 @@ const textLink =
                         </p>
                       ))}
                     </div>
-                    <div
-                      class:list={[
-                        "border-t border-border-separator px-3 py-2.5 leading-5 sm:leading-6",
-                        !stamped && "opacity-0",
-                      ]}
-                      data-line
-                    >
-                      <p class="text-text-muted">skills-lock.json</p>
-                      <p class="text-accent-text">
-                        {teamPins.map(([, commit]) => commit).join(" ")}
-                      </p>
-                    </div>
                   </div>
                 </div>
               ))}
             </div>
-            <div class="mt-3 h-px bg-border-separator"></div>
           </div>
         </div>
       </figure>
@@ -1352,95 +1317,122 @@ const textLink =
       );
     }
 
-    // Stations ride the belt right to left, one every 3s, and are stamped as they pass under the install.
+    // A looping transform or opacity animation over `duration`, with keyframes placed at `times`.
+    const loop = (
+      el: Element | Element[],
+      values: Record<string, (string | number)[]>,
+      times: number[],
+      duration: number,
+    ) => animate(el, values, { duration, times, ease: "linear", repeat: Infinity });
+
+    // The stamp: what happens when a station passes under the head, `at` seconds into each `cycle`.
+    // Light drops from the head into the station, which flashes amber and prints install's output.
+    // Returns its looping animations; it creates the streak and flash it needs.
+    const stamp = (
+      station: HTMLElement,
+      head: HTMLElement,
+      { at, cycle }: { at: number; cycle: number },
+    ) => {
+      const drop = 0.45;
+      const t = (s: number) => s / cycle;
+      // Holds `from`, turns to `to` over `fade` seconds from `start`, and holds that to the end of the cycle.
+      const turn = (
+        el: Element | Element[],
+        from: number,
+        to: number,
+        start: number,
+        fade = 0.25,
+      ) => loop(el, { opacity: [from, from, to, to] }, [0, t(start), t(start + fade), 1], cycle);
+      const streak = document.createElement("span");
+      streak.className = "absolute inset-x-0 top-0 h-6 bg-accent-solid opacity-0";
+      head.querySelector("[data-drop]")!.append(streak);
+      const flash = document.createElement("span");
+      flash.className = "absolute -inset-px rounded-sm border border-accent-solid opacity-0";
+      station.firstElementChild!.append(flash);
+      const [output, installed] = station.querySelectorAll("[data-line]");
+      return [
+        loop(
+          streak,
+          {
+            transform: [
+              "translateY(-24px)",
+              "translateY(-24px)",
+              "translateY(40px)",
+              "translateY(40px)",
+            ],
+          },
+          [0, t(at - drop), t(at), 1],
+          cycle,
+        ),
+        loop(
+          streak,
+          { opacity: [0, 0, 1, 1, 0, 0] },
+          [0, t(at - drop), t(at - drop + 0.08), t(at - 0.08), t(at), 1],
+          cycle,
+        ),
+        loop(flash, { opacity: [0, 0, 1, 0, 0] }, [0, t(at), t(at + 0.1), t(at + 0.9), 1], cycle),
+        turn(station, 0.55, 1, at),
+        turn([station.querySelector("[data-ring]")!, output!], 0, 1, at),
+        turn(installed!, 0, 1, at + 0.35),
+      ];
+    };
+
+    // Stations ride the belt right to left, one every 3s, and are stamped as they pass under the head.
     // Everything is a looping transform or opacity animation of one 15s cycle, five stations long: the
     // track moves five stations and jumps back. Each station has the same name and state as the one
     // five places to its right, so the jump never shows. Only the five that pass the head in a cycle
     // animate; the ones left of them stay stamped and the ones right of them stay blank.
     const belt = document.querySelector<HTMLElement>("[data-belt]");
     if (belt) {
+      // All belt timing, in seconds. A station is under the head `reach` into its step, and the head
+      // swaps to the next station's source `swap` into the step, once the stamp has settled.
       const step = 3;
       const cycle = 5 * step;
+      const reach = 1.5;
+      const swap = reach + 1;
+      const fade = 0.35;
+
+      const head = belt.querySelector<HTMLElement>("[data-head]")!;
       const track = belt.querySelector<HTMLElement>("[data-track]")!;
-      const streak = belt.querySelector<HTMLElement>("[data-streak]")!;
       const stations = [...belt.querySelectorAll<HTMLElement>("[data-station]")];
       stations.forEach((el) => el.classList.remove("invisible"));
       const passing = [0, 1, 2, 3, 4].map((at) =>
         stations.find((el) => Number(el.dataset.station) === at)!,
       );
-      const loops: ReturnType<typeof animate>[] = [];
-      const loop = (
-        el: Element | Element[],
-        values: Record<string, (string | number)[]>,
-        times: number[],
-        duration = cycle,
-      ) => loops.push(animate(el, values, { duration, times, ease: "linear", repeat: Infinity }));
-      // Holds `from`, turns to `to` over `fade` seconds from `at`, and holds that to the end of the cycle.
-      const turn = (el: Element | Element[], from: number, to: number, at: number, fade = 0.25) =>
-        loop(el, { opacity: [from, from, to, to] }, [0, at / cycle, (at + fade) / cycle, 1]);
 
       const pitch = (n: number) => `translateX(calc(${n} * (100% + 1.5rem)))`;
-      loop(track, { transform: [pitch(0.5), pitch(-4.5)] }, [0, 1]);
+      const loops = [loop(track, { transform: [pitch(0.5), pitch(-4.5)] }, [0, 1], cycle)];
+      passing.forEach((el, i) => loops.push(...stamp(el, head, { at: i * step + reach, cycle })));
 
-      // A station reaches the head 1.5s into its 3s step. The light drops into it just before, then it
-      // flashes amber, prints the output and shows its lockfile.
-      const reach = 1.5;
-      const drop = 0.45;
-      loop(
-        streak,
-        {
-          transform: [
-            "translateY(-24px)",
-            "translateY(-24px)",
-            "translateY(40px)",
-            "translateY(40px)",
-          ],
-        },
-        [0, (reach - drop) / step, reach / step, 1],
-        step,
-      );
-      loop(
-        streak,
-        { opacity: [0, 0, 1, 1, 0, 0] },
-        [
-          0,
-          (reach - drop) / step,
-          (reach - drop + 0.08) / step,
-          (reach - 0.08) / step,
-          reach / step,
-          1,
-        ],
-        step,
-      );
-      passing.forEach((el, i) => {
-        const at = i * step + reach;
-        const [output, installed, lock] = el.querySelectorAll("[data-line]");
-        turn(el, 0.55, 1, at);
-        turn([el.querySelector("[data-ring]")!, output!], 0, 1, at);
-        turn(installed!, 0, 1, at + 0.35);
-        turn(lock!, 0, 1, at + 0.7);
-        loop(el.querySelector("[data-flash]")!, { opacity: [0, 0, 1, 0, 0] }, [
-          0,
-          at / cycle,
-          (at + 0.1) / cycle,
-          (at + 0.9) / cycle,
-          1,
-        ]);
-      });
-
-      // The head lights the command the next station runs: plain in the repo, with the URL otherwise.
-      // It switches as that station comes within half a step, which for the first one is at the cycle's end.
-      const vias = passing.map((el) => el.dataset.via);
-      belt.querySelectorAll<HTMLElement>("[data-command]").forEach((line) => {
-        const lit = (k: number) => (vias[k % vias.length] === line.dataset.command ? 1 : 0.35);
-        const values = [lit(0)];
+      // Each source in the head rises in as the station that uses it comes up next, and rises out when
+      // the next one does. The first station's source shows at the start, as it does without script.
+      const order = passing.map((el) => el.dataset.source);
+      head.querySelectorAll<HTMLElement>("[data-source]").forEach((el) => {
+        const y = [0];
+        const opacity = [order[0] === el.dataset.source ? 1 : 0];
         const times = [0];
-        for (let k = 1; k <= vias.length; k++) {
-          const at = k * step - 0.3;
-          values.push(lit(k - 1), lit(k));
-          times.push(at / cycle, (at + 0.3) / cycle);
-        }
-        loop(line, { opacity: values }, times);
+        order.forEach((source, i) => {
+          const next = order[(i + 1) % order.length];
+          if (source === next) return;
+          const at = (i * step + swap) / cycle;
+          const end = (i * step + swap + fade) / cycle;
+          if (el.dataset.source === source) {
+            y.push(0, -0.6);
+            opacity.push(1, 0);
+            times.push(at, end);
+          } else if (el.dataset.source === next) {
+            y.push(0.6, 0);
+            opacity.push(0, 1);
+            times.push(at, end);
+          }
+        });
+        y.push(y.at(-1)!);
+        opacity.push(opacity.at(-1)!);
+        times.push(1);
+        loops.push(
+          loop(el, { opacity }, times, cycle),
+          loop(el, { transform: y.map((v) => `translateY(${v}em)`) }, times, cycle),
+        );
       });
 
       loops.forEach((run) => run.pause());
