@@ -655,9 +655,7 @@ const textLink =
                 </span>
               </p>
             </div>
-            <span class="relative h-10 w-0.5 overflow-hidden" data-drop>
-              <span class="absolute inset-y-0 left-0 w-px bg-border"></span>
-            </span>
+            <span class="relative block h-10 w-full" data-gap></span>
           </div>
 
           {/* The stations ride a belt that fades out at both ends. */}
@@ -1326,14 +1324,9 @@ const textLink =
     ) => animate(el, values, { duration, times, ease: "linear", repeat: Infinity });
 
     // The stamp: what happens when a station passes under the head, `at` seconds into each `cycle`.
-    // Light drops from the head into the station, which flashes amber and prints install's output.
-    // Returns its looping animations; it creates the streak and flash it needs.
-    const stamp = (
-      station: HTMLElement,
-      head: HTMLElement,
-      { at, cycle }: { at: number; cycle: number },
-    ) => {
-      const drop = 0.45;
+    // The station flashes amber and prints install's output. Returns its looping animations; it
+    // creates the flash it needs.
+    const stamp = (station: HTMLElement, { at, cycle }: { at: number; cycle: number }) => {
       const t = (s: number) => s / cycle;
       // Holds `from`, turns to `to` over `fade` seconds from `start`, and holds that to the end of the cycle.
       const turn = (
@@ -1343,33 +1336,11 @@ const textLink =
         start: number,
         fade = 0.25,
       ) => loop(el, { opacity: [from, from, to, to] }, [0, t(start), t(start + fade), 1], cycle);
-      const streak = document.createElement("span");
-      streak.className = "absolute inset-x-0 top-0 h-6 bg-accent-solid opacity-0";
-      head.querySelector("[data-drop]")!.append(streak);
       const flash = document.createElement("span");
       flash.className = "absolute -inset-px rounded-sm border border-accent-solid opacity-0";
       station.firstElementChild!.append(flash);
       const [output, installed] = station.querySelectorAll("[data-line]");
       return [
-        loop(
-          streak,
-          {
-            transform: [
-              "translateY(-24px)",
-              "translateY(-24px)",
-              "translateY(40px)",
-              "translateY(40px)",
-            ],
-          },
-          [0, t(at - drop), t(at), 1],
-          cycle,
-        ),
-        loop(
-          streak,
-          { opacity: [0, 0, 1, 1, 0, 0] },
-          [0, t(at - drop), t(at - drop + 0.08), t(at - 0.08), t(at), 1],
-          cycle,
-        ),
         loop(flash, { opacity: [0, 0, 1, 0, 0] }, [0, t(at), t(at + 0.1), t(at + 0.9), 1], cycle),
         turn(station, 0.55, 1, at),
         turn([station.querySelector("[data-ring]")!, output!], 0, 1, at),
@@ -1402,7 +1373,7 @@ const textLink =
 
       const pitch = (n: number) => `translateX(calc(${n} * (100% + 1.5rem)))`;
       const loops = [loop(track, { transform: [pitch(0.5), pitch(-4.5)] }, [0, 1], cycle)];
-      passing.forEach((el, i) => loops.push(...stamp(el, head, { at: i * step + reach, cycle })));
+      passing.forEach((el, i) => loops.push(...stamp(el, { at: i * step + reach, cycle })));
 
       // Each source in the head rises in as the station that uses it comes up next, and rises out when
       // the next one does. The first station's source shows at the start, as it does without script.
