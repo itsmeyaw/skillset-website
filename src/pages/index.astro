@@ -31,8 +31,9 @@ const withSkillset = ["skillset install backend"];
 const cell =
   "block lg:table-cell lg:border-t lg:border-border-separator lg:px-4 lg:py-5 lg:align-top";
 const withoutCell = `${cell} lg:ps-0`;
-const withCell = `${cell} bg-bg-surface max-lg:mt-4 max-lg:rounded-sm max-lg:p-4 lg:border-x`;
-const row = "block max-lg:border-t max-lg:border-border-separator max-lg:py-6 lg:table-row";
+const withCell = `${cell} bg-bg-surface max-lg:px-4 lg:border-x`;
+// Below lg the rows dissolve and the cells are ordered: without, its total, with, its total.
+const row = "max-lg:contents lg:table-row";
 const colHead = "px-4 py-3 text-start font-mono text-small font-normal";
 const label = "mb-3 font-mono text-small lg:hidden";
 const commands = "grid gap-2 text-code";
@@ -305,7 +306,7 @@ const textLink =
       </p>
 
       {/* The button lies over the box, so a click anywhere on it shakes. The script unhides the button, hammer and hint. */}
-      <div class="relative mt-12" data-shake data-left={100 * neededShare} data-all={all}>
+      <div class="relative mt-20 sm:mt-12" data-shake data-left={100 * neededShare} data-all={all}>
         <button
           type="button"
           hidden
@@ -447,7 +448,7 @@ const textLink =
 
       <table
         role="table"
-        class="mt-12 block w-full lg:table lg:table-fixed lg:border-separate lg:border-spacing-0"
+        class="mt-12 flex w-full flex-col lg:table lg:table-fixed lg:border-separate lg:border-spacing-0"
       >
         <caption class="sr-only">
           Installing{without.length}skill sources into one project, without and with Skillset
@@ -473,9 +474,15 @@ const textLink =
             </th>
           </tr>
         </thead>
-        <tbody role="rowgroup" class="block lg:table-row-group">
+        <tbody role="rowgroup" class="max-lg:contents lg:table-row-group">
           <tr role="row" class={row}>
-            <td role="cell" class={withoutCell}>
+            <td
+              role="cell"
+              class:list={[
+                withoutCell,
+                "max-lg:order-1 max-lg:rounded-t-sm max-lg:border max-lg:border-b-0 max-lg:border-border-separator max-lg:px-4 max-lg:pt-4",
+              ]}
+            >
               <p aria-hidden="true" class:list={[label, "text-text-muted"]}>
                 Without Skillset
               </p>
@@ -490,7 +497,13 @@ const textLink =
                 ))}
               </div>
             </td>
-            <td role="cell" class={withCell}>
+            <td
+              role="cell"
+              class:list={[
+                withCell,
+                "max-lg:order-3 max-lg:mt-6 max-lg:rounded-t-sm max-lg:border max-lg:border-b-0 max-lg:border-border-separator max-lg:pt-4",
+              ]}
+            >
               <p aria-hidden="true" class:list={[label, "text-accent-text"]}>
                 With Skillset
               </p>
@@ -507,20 +520,26 @@ const textLink =
             </td>
           </tr>
         </tbody>
-        <tfoot role="rowgroup" class="block lg:table-footer-group">
+        <tfoot role="rowgroup" class="max-lg:contents lg:table-footer-group">
           <tr role="row" class={row}>
-            <td role="cell" class={withoutCell}>
-              <p aria-hidden="true" class:list={[label, "text-text-muted"]}>
-                Without Skillset
-              </p>
+            <td
+              role="cell"
+              class:list={[
+                withoutCell,
+                "max-lg:order-2 max-lg:rounded-b-sm max-lg:border max-lg:border-t-0 max-lg:border-border-separator max-lg:px-4 max-lg:py-4",
+              ]}
+            >
               <p>
                 <span class:list={[total, "text-text-secondary"]}>{without.length} commands</span>
               </p>
             </td>
-            <td role="cell" class:list={[withCell, "lg:rounded-b-sm lg:border-b"]}>
-              <p aria-hidden="true" class:list={[label, "text-accent-text"]}>
-                With Skillset
-              </p>
+            <td
+              role="cell"
+              class:list={[
+                withCell,
+                "max-lg:order-4 max-lg:rounded-b-sm max-lg:border max-lg:border-t-0 max-lg:border-border-separator max-lg:pt-4 max-lg:pb-4 lg:rounded-b-sm lg:border-b",
+              ]}
+            >
               <p>
                 <span class:list={[total, "text-text-primary"]}>{withSkillset.length} command</span>
               </p>
