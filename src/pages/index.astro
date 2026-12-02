@@ -295,11 +295,8 @@ const textLink =
       </div>
 
       <div class="mt-12 flex flex-wrap items-center gap-x-5 gap-y-3 lg:mt-14" data-enter>
-        <p id="agents-label" class="text-small text-text-muted">
-          Works with these agents:
-        </p>
         <ul
-          aria-labelledby="agents-label"
+          aria-label="Supported agents"
           class="flex flex-wrap items-center gap-x-4 gap-y-2 text-text-primary"
         >
           {agents.map(({ name, paths }) => (
@@ -831,10 +828,6 @@ const textLink =
       ></div>
       <div class:list={[wrap, "py-20 lg:py-24"]}>
         <h2 class="text-balance text-title">Install Skillset</h2>
-        <p class="mt-6 max-w-[50ch] text-pretty text-lead text-text-secondary">
-          Install the CLI, then run <code>skillset skill add --set my-set</code> to build your first
-          list. Prefer npm? Run <code>npm install -g @itsmeyaw/skillset</code>.
-        </p>
         <div class="mt-10 max-w-200">
           <CommandLine command={install} windows={installWindows} primary />
           <OsSelect id="os-install" />
