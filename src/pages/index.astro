@@ -1339,8 +1339,9 @@ const textLink =
     };
 
     // The stamp: what happens when a station passes under the head, `at` seconds into each `cycle`.
-    // The station flashes amber and prints install's output, and its RX light comes on as the head's TX
-    // light goes out. Returns its looping animations; it creates the flash and the light it needs.
+    // The station flashes amber and prints install's output, its title bar goes reverse video for a
+    // moment, and its RX light comes on as the head's TX light goes out. Returns its looping
+    // animations; it creates the flash, the light and the reverse-video bar it needs.
     const stamp = (station: HTMLElement, { at, cycle }: { at: number; cycle: number }) => {
       const t = (s: number) => s / cycle;
       // Holds `from`, turns to `to` over `fade` seconds from `start`, and holds that to the end of the cycle.
@@ -1354,14 +1355,23 @@ const textLink =
       const flash = document.createElement("span");
       flash.className = "absolute -inset-px rounded-sm border border-accent-solid opacity-0";
       station.firstElementChild!.append(flash);
-      // The RX light rides the belt in the track, at the station's own slot. In the station it would
-      // inherit the station's fade from 55% and come on dim.
+      // The RX light and the reverse video ride the belt in the track, at the station's own slot. In the
+      // station they would inherit its fade from 55% and come on dim.
+      const slot = `${station.dataset.station} * (100% + 1.5rem)`;
       const rx = light(station.parentElement!, "top-0");
-      rx.style.left = `calc(50% + ${station.dataset.station} * (100% + 1.5rem))`;
+      rx.style.left = `calc(50% + ${slot})`;
+      // The title bar's host name in navy on a flat amber block laid over the card's top rows. Its
+      // transparent border and padding match the card's border and the title's own padding.
+      const invert = station.querySelector("p")!.cloneNode(true) as HTMLElement;
+      invert.className =
+        "absolute top-0 w-full rounded-t-sm border border-transparent bg-accent-solid px-3 py-2 text-text-on-accent opacity-0";
+      invert.style.left = `calc(${slot})`;
+      station.parentElement!.append(invert);
       const [output, installed] = station.querySelectorAll("[data-line]");
       return [
         loop(flash, { opacity: [0, 0, 1, 0, 0] }, [0, t(at), t(at + 0.1), t(at + 0.9), 1], cycle),
         blink(rx, at, at + 0.9, cycle),
+        blink(invert, at, at + 0.12, cycle),
         turn(station, 0.55, 1, at),
         turn([station.querySelector("[data-ring]")!, output!], 0, 1, at),
         turn(installed!, 0, 1, at + 0.35),
