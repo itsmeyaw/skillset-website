@@ -1381,9 +1381,9 @@ const textLink =
     if (belt) {
       // All belt timing, in seconds. A station is under the head `reach` into its step, and the head
       // swaps to the next station's source `swap` into the step, once the stamp has settled.
-      const step = 3;
+      const step = 3.6;
       const cycle = 5 * step;
-      const reach = 1.5;
+      const reach = step / 2;
       const swap = reach + 1;
       const fade = 0.35;
       // The seconds above are at full speed. Every loop plays at this fraction of it, so the belt and
