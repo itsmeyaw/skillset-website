@@ -1372,8 +1372,8 @@ const textLink =
       ];
     };
 
-    // Stations ride the belt right to left, one every 3s, and are stamped as they pass under the head.
-    // Everything is a looping transform or opacity animation of one 15s cycle, five stations long: the
+    // Stations ride the belt right to left, one per `step`, and are stamped as they pass under the head.
+    // Everything is a looping transform or opacity animation of one cycle, five stations long: the
     // track moves five stations and jumps back. Each station has the same name and state as the one
     // five places to its right, so the jump never shows. Only the five that pass the head in a cycle
     // animate; the ones left of them stay stamped and the ones right of them stay blank.
@@ -1386,6 +1386,9 @@ const textLink =
       const reach = 1.5;
       const swap = reach + 1;
       const fade = 0.35;
+      // The seconds above are at full speed. Every loop plays at this fraction of it, so the belt and
+      // each beat slow down together on one clock.
+      const pace = 0.8;
 
       const head = belt.querySelector<HTMLElement>("[data-head]")!;
       const track = belt.querySelector<HTMLElement>("[data-track]")!;
@@ -1441,7 +1444,10 @@ const textLink =
         );
       });
 
-      loops.forEach((run) => run.pause());
+      loops.forEach((run) => {
+        run.speed = pace;
+        run.pause();
+      });
       // Half on screen, like the deck, so the first stamp isn't missed.
       inView(
         belt,
