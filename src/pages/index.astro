@@ -1327,7 +1327,7 @@ const textLink =
     // It stays out until it blinks, so nothing is left on the card at rest.
     const light = (parent: Element, place: string) => {
       const el = document.createElement("span");
-      el.className = `absolute h-1 w-8 -translate-x-1/2 bg-accent-solid opacity-0 ${place}`;
+      el.className = `absolute h-1.5 w-8 -translate-x-1/2 bg-accent-solid opacity-0 ${place}`;
       parent.append(el);
       return el;
     };
@@ -1340,8 +1340,8 @@ const textLink =
 
     // The stamp: what happens when a station passes under the head, `at` seconds into each `cycle`.
     // The station flashes amber and prints install's output, its title bar goes reverse video for a
-    // moment, and its RX light comes on as the head's TX light goes out. Returns its looping
-    // animations; it creates the flash, the light and the reverse-video bar it needs.
+    // moment, and its RX light comes on once that is out. Returns its looping animations; it creates
+    // the flash, the light and the reverse-video bar it needs.
     const stamp = (station: HTMLElement, { at, cycle }: { at: number; cycle: number }) => {
       const t = (s: number) => s / cycle;
       // Holds `from`, turns to `to` over `fade` seconds from `start`, and holds that to the end of the cycle.
@@ -1370,7 +1370,8 @@ const textLink =
       const [output, installed] = station.querySelectorAll("[data-line]");
       return [
         loop(flash, { opacity: [0, 0, 1, 0, 0] }, [0, t(at), t(at + 0.1), t(at + 0.9), 1], cycle),
-        blink(rx, at, at + 0.9, cycle),
+        // Two dark frames after the title bar goes out, so the port reads as its own light, not the bar shrinking.
+        blink(rx, at + 0.18, at + 0.9, cycle),
         blink(invert, at, at + 0.12, cycle),
         turn(station, 0.55, 1, at),
         turn([station.querySelector("[data-ring]")!, output!], 0, 1, at),
@@ -1409,8 +1410,8 @@ const textLink =
       // light comes on, so the pair reads as a command sent and then received.
       loops.push(
         blink(
-          light(head.querySelector("[data-gap]")!, "-top-1 left-1/2"),
-          reach - 0.16,
+          light(head.querySelector("[data-gap]")!, "-top-1.5 left-1/2"),
+          reach - 0.22,
           reach - 0.02,
           step,
         ),
