@@ -1323,9 +1323,24 @@ const textLink =
       duration: number,
     ) => animate(el, values, { duration, times, ease: "linear", repeat: Infinity });
 
+    // A port light: a flat amber bar on a card's edge, covering its 1px border and the rows just inside it.
+    // It stays out until it blinks, so nothing is left on the card at rest.
+    const light = (parent: Element, place: string) => {
+      const el = document.createElement("span");
+      el.className = `absolute h-1 w-8 -translate-x-1/2 bg-accent-solid opacity-0 ${place}`;
+      parent.append(el);
+      return el;
+    };
+    // Lit from `on` to `off` seconds into each `period`. It cuts on and off within a frame, never fades.
+    const blink = (el: Element, on: number, off: number, period: number) => {
+      const frame = 0.016;
+      const times = [0, on, on + frame, off, off + frame, period].map((s) => s / period);
+      return loop(el, { opacity: [0, 0, 1, 1, 0, 0] }, times, period);
+    };
+
     // The stamp: what happens when a station passes under the head, `at` seconds into each `cycle`.
-    // The station flashes amber and prints install's output. Returns its looping animations; it
-    // creates the flash it needs.
+    // The station flashes amber and prints install's output, and its RX light comes on as the head's TX
+    // light goes out. Returns its looping animations; it creates the flash and the light it needs.
     const stamp = (station: HTMLElement, { at, cycle }: { at: number; cycle: number }) => {
       const t = (s: number) => s / cycle;
       // Holds `from`, turns to `to` over `fade` seconds from `start`, and holds that to the end of the cycle.
@@ -1339,9 +1354,14 @@ const textLink =
       const flash = document.createElement("span");
       flash.className = "absolute -inset-px rounded-sm border border-accent-solid opacity-0";
       station.firstElementChild!.append(flash);
+      // The RX light rides the belt in the track, at the station's own slot. In the station it would
+      // inherit the station's fade from 55% and come on dim.
+      const rx = light(station.parentElement!, "top-0");
+      rx.style.left = `calc(50% + ${station.dataset.station} * (100% + 1.5rem))`;
       const [output, installed] = station.querySelectorAll("[data-line]");
       return [
         loop(flash, { opacity: [0, 0, 1, 0, 0] }, [0, t(at), t(at + 0.1), t(at + 0.9), 1], cycle),
+        blink(rx, at, at + 0.9, cycle),
         turn(station, 0.55, 1, at),
         turn([station.querySelector("[data-ring]")!, output!], 0, 1, at),
         turn(installed!, 0, 1, at + 0.35),
@@ -1374,6 +1394,17 @@ const textLink =
       const pitch = (n: number) => `translateX(calc(${n} * (100% + 1.5rem)))`;
       const loops = [loop(track, { transform: [pitch(0.5), pitch(-4.5)] }, [0, 1], cycle)];
       passing.forEach((el, i) => loops.push(...stamp(el, { at: i * step + reach, cycle })));
+
+      // The head's TX light blinks as each station comes under it and is out before the station's RX
+      // light comes on, so the pair reads as a command sent and then received.
+      loops.push(
+        blink(
+          light(head.querySelector("[data-gap]")!, "-top-1 left-1/2"),
+          reach - 0.16,
+          reach - 0.02,
+          step,
+        ),
+      );
 
       // Each source in the head rises in as the station that uses it comes up next, and rises out when
       // the next one does. The first station's source shows at the start, as it does without script.
